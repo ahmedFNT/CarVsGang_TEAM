@@ -33,7 +33,7 @@ public:
 	}
 };
 
-Vector Eye(20, 5, 20);
+Vector Eye(5, 5, 30);
 Vector At(0, 0, 0);
 Vector Up(0, 1, 0);
 
@@ -42,6 +42,8 @@ int cameraZoom = 0;
 // Model Variables
 Model_3DS model_house;
 Model_3DS model_tree;
+Model_3DS model_tree1;
+Model_3DS model_bush;
 
 // Textures
 GLTexture tex_ground;
@@ -139,9 +141,12 @@ void myInit(void)
 //=======================================================================
 void RenderGround()
 {
+	glPushMatrix();
 	glDisable(GL_LIGHTING);	// Disable lighting 
 
 	glColor3f(0.6, 0.6, 0.6);	// Dim the ground texture a bit
+	glScalef(1.9, 1, 1.9);
+
 
 	glEnable(GL_TEXTURE_2D);	// Enable 2D texturing
 
@@ -164,6 +169,7 @@ void RenderGround()
 	glEnable(GL_LIGHTING);	// Enable lighting again for other entites coming throung the pipeline.
 
 	glColor3f(1, 1, 1);	// Set material back to white instead of grey used for the ground texture.
+	glPopMatrix();
 }
 
 //=======================================================================
@@ -173,8 +179,6 @@ void myDisplay(void)
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-
-
 	GLfloat lightIntensity[] = { 0.7, 0.7, 0.7, 1.0f };
 	GLfloat lightPosition[] = { 0.0f, 100.0f, 0.0f, 0.0f };
 	glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
@@ -182,17 +186,154 @@ void myDisplay(void)
 
 	// Draw Ground
 	RenderGround();
+	//right side
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(15, 3.8, -20);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(10, 0, 0);
-	glScalef(0.7, 0.7, 0.7);
-	model_tree.Draw();
+	glTranslatef(7, 3.8, -10);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
 	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(20, 3.8, 10);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(9, 3.8, 6);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	//left side
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-15, 3.8, -20);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-7, 3.8, -10);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-20, 3.8, 10);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-9, 3.8, 6);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(8.6, 0.3, 13);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-16.6, 0.3, -11);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(16.6, 0.3, -11);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(16.6, 0.3, -21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-16.6, 0.3, -21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(4.6, 0.3, 23);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-4.6, 0.3, 21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-24.6, 0.3, 21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-2.6, 0.3, -21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+	// Draw Bush Model 
+	glPushMatrix();
+	glTranslatef(-12.6, 0.3, -21);
+	glScalef(0.5, 0.5, 0.5);
+	model_bush.Draw();
+	glPopMatrix();
+
+
+
+
+
+
+
+
+
 
 	// Draw house Model
 	glPushMatrix();
-	glRotatef(90.f, 1, 0, 0);
+	glTranslatef(4.6, -0.03, 3);
+	glScalef(0.015, 0.015, 0.015);
+	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
 	glPopMatrix();
 
@@ -316,8 +457,11 @@ void myReshape(int w, int h)
 void LoadAssets()
 {
 	// Loading Model files
-	model_house.Load("Models/house/house.3DS");
-	model_tree.Load("Models/tree/Tree1.3ds");
+	model_house.Load("Models/house/uploads_files_673989_model_dom_2 (1).3DS");
+	model_tree.Load("Models/tree/Date Palm.3ds");
+	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
+	model_tree1.Load("Models/tree/hemlock.3ds");
+	model_bush.Load("Models/tree/Bush1.3ds");
 
 	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
