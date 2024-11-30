@@ -44,7 +44,7 @@ Model_3DS model_house;
 Model_3DS model_tree;
 Model_3DS model_tree1;
 Model_3DS model_bush;
-
+Model_3DS model_CJ;
 // Textures
 GLTexture tex_ground;
 
@@ -321,7 +321,12 @@ void myDisplay(void)
 	glPopMatrix();
 
 
-
+	glPushMatrix();
+	glTranslatef(3, 0, 10);
+	glRotatef(90, 1, 0, 0);
+	glScalef(0.05, 0.05, 0.05);
+	model_CJ.Draw();
+	glPopMatrix();
 
 
 
@@ -332,7 +337,7 @@ void myDisplay(void)
 	// Draw house Model
 	glPushMatrix();
 	glTranslatef(4.6, -0.03, 3);
-	glScalef(0.015, 0.015, 0.015);
+	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
 	glPopMatrix();
@@ -462,7 +467,7 @@ void LoadAssets()
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/tree/Bush1.3ds");
-
+	model_CJ.Load("Models/tree/cj.3ds");
 	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
