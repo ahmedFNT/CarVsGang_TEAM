@@ -81,11 +81,9 @@ GLTexture tex_ground;
 GLTexture leve12Ground;
 GLTexture tex_box;
 GLTexture tex_icecube;
-
+GLTexture doorTex2;
 int numtargets = 0;
-bool bullet1hit = false;
-bool bullet2hit = false;
-bool bullet3hit = false;
+
 //================================================================================================//
 void addText(float x, float y, void* font, vector<char> vec) {//used to display text on screen
 	glPushMatrix();
@@ -634,6 +632,37 @@ public:
 Player player = Player(18, 2.35, 0, 0);
 
 
+class PowerUp {
+public:
+	Vector pos;
+	bool active;
+	PowerUp(Vector _pos) : pos(_pos), active(true) {}
+	void draw() {
+		if (active) {
+			glPushMatrix();
+			glTranslatef(pos.x, pos.y, pos.z); // Use 'pos' for translation
+			glScalef(0.1f, 0.1f, 0.1f); // Scale as needed
+			glRotatef(rotation, 0, 1, 0); // Adjust rotation if necessary
+			model_power.Draw(); // Assuming this is a valid model
+			glPopMatrix();
+		}
+	}
+	bool collect() {
+		if (active && getDistanceFromCenter(player.x, player.y, player.z, pos) < square(0.5)) {
+			active = false;     // Mark it as collected
+			return true;       // Indicates that it was collected
+		}
+		return false; // Not collected
+	}
+};
+PowerUp powerUp(Vector(11.5778, 2.35, -10.1411)); // Match with the drawn position
+float originalSpeed = player.speed; // Store original speed
+bool speedBoostActive = false; // Flag for speed boost
+std::chrono::steady_clock::time_point speedBoostStartTime;
+
+
+
+
 
 
 class targett {
@@ -729,6 +758,8 @@ void LoadAssets()
 	model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
+	building.Load("Models/building111/Small_Building_1.3ds");
+	building2.Load("Models/3DS-02/Building-02.3ds");
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
@@ -1001,7 +1032,6 @@ void setUpSecondLevel() {
 	glScalef(0.05, 0.05, 0.05);
 	model_CJ.Draw();
 	glPopMatrix();
-
 
 
 	// Draw house Model
@@ -1330,7 +1360,6 @@ void myDisplay(void)
 	}
 	if (numtargets == -1) {
 		numtargets++;
-		message.push_back(48 + numtargets); //silver
 		message.push_back(48 + numtargets);
 		numtargets--;
 	}
@@ -1351,17 +1380,11 @@ void myDisplay(void)
 	for (int i = 0; i < 6; i++) {
 		message.push_back("Time  "[i]);
 	}
-	// Assuming realtime is an integer
 	if (realtime < 100) {
-		message.push_back('0' + realtime / 10); // Convert tens digit
-		message.push_back('0' + realtime % 10); // Convert ones digit
 		message.push_back('0' + realtime / 10);
 		message.push_back('0' + realtime % 10); 
 	}
 	else {
-		message.push_back('0' + realtime / 100); // Convert hundreds digit
-		message.push_back('0' + (realtime % 100) / 10); // Convert tens digit
-		message.push_back('0' + realtime % 10); // Convert ones digit
 		message.push_back('0' + realtime / 100); 
 		message.push_back('0' + (realtime % 100) / 10); 
 		message.push_back('0' + realtime % 10); 
