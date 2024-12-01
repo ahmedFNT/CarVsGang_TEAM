@@ -61,22 +61,18 @@ GLdouble zFar = 200;
 int realtime = 120;
 float rotation = 0.0f;
 // Model Variables
-Model_3DS model_gun;
-Model_3DS model_display;
-Model_3DS model_terror;
+
 Model_3DS model_1;
 Model_3DS model_2;
 Model_3DS model_3;
 Model_3DS model_4;
 Model_3DS model_vending;
-Model_3DS model_goldCoin;
-Model_3DS model_silverCoin;
-Model_3DS model_key;
+Model_3DS model_power;
 Model_3DS model_target;
-Model_3DS model_bullet;
-Model_3DS model_icecube;
-Model_3DS model_snowman;
 Model_3DS moon;
+
+
+
 //envioment 2
 Model_3DS model_house;
 Model_3DS model_tree;
@@ -314,7 +310,6 @@ public:
 		if (!isFirstPerson) glTranslated(.5, -.2, -.3);
 		glRotated(180, 0, 1, 0);
 		//glScaled(.01, .01, .01);
-		model_gun.Draw();
 		glDisable(GL_TEXTURE_2D);
 		glPopMatrix();
 
@@ -642,8 +637,6 @@ public:
 
 
 
-
-
 Player player = Player(18, 2.35, 0, 0);
 
 
@@ -683,47 +676,6 @@ public:
 };
 
 
-class Coin {
-public:
-	Vector pos;
-	int type;
-	Coin(Vector _pos, int _type) {
-		pos = _pos;
-		type = _type;
-	}
-	void draw() {
-		if (type == 0) {
-			glPushMatrix();
-			glTranslated(pos.x, pos.y, pos.z);
-			glRotatef(rotation, 0, 1, 0);
-			glRotated(90, 1, 0, 0);
-			glScaled(.1, .1, .1);
-			model_silverCoin.Draw();
-			glPopMatrix();
-		}
-		else {
-			glPushMatrix();
-			glTranslated(pos.x, pos.y, pos.z);
-
-			glRotated(90, 0, 0, 1);
-			glRotatef(rotation, 0, 1, 0);
-			model_goldCoin.Draw();
-
-			glPopMatrix();
-
-		}
-	}
-
-	void pickUp() {
-		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(1)) {
-			pos = Vector(0, -100, 0);
-			numtargets += 1;
-			collectedCoin = true;
-			displayRing = true;
-		}
-	}
-};
-
 
 targett target1 = targett(Vector(10, 2, -15), 0),
 		target2 = targett(Vector(10, 2, 15), 0),
@@ -735,8 +687,6 @@ targett target1 = targett(Vector(10, 2, -15), 0),
 
 
 
-
-Coin coin1 = Coin(Vector(10, 2, -15), 0), coin2 = Coin(Vector(10, 2, 11), 0);
 
 
 void playerUpdate(int x) {
@@ -786,6 +736,8 @@ void LoadAssets()
 {
 	model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
 	model_target.Load("Models/house/gta.3ds");
+	model_power.Load("Models/untitled.3ds");
+
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
 	//model_tree.Load("Models/tree/Date Palm.3ds");
@@ -835,24 +787,23 @@ void RenderGround()
 
 void setUpFirstLevel() {
 	RenderGround();
+
 	glPushMatrix();
 	glTranslatef(8, 0, 5);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
+
+	
 	glPushMatrix();
-	glTranslatef(3, 0, -4);
-	glScalef(2.0f, 5.0f, 2.0f);
+	glTranslatef(10,2, 10);
+	glScalef(0.2f, 0.5, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
-	drawBox();
+	model_power.Draw();
 	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(-10, 0, -10);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
+
+
 	target1.draw();
 	target1.pickUp();
 	target2.draw();
