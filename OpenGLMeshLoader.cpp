@@ -66,6 +66,8 @@ Model_3DS model_1;
 
 Model_3DS model_power;
 Model_3DS model_target;
+Model_3DS building;
+Model_3DS building2;
 
 
 
