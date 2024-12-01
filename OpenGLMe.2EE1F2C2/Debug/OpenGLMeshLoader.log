@@ -5,6 +5,6 @@ C:\Users\lenovo\Desktop\CarVsGang_TEAM\TextureBuilder.h(27,52): warning C4244: '
 C:\Users\lenovo\Desktop\CarVsGang_TEAM\TextureBuilder.h(28,52): warning C4244: 'argument': conversion from 'int' to 'GLfloat', possible loss of data
   (compiling source file 'OpenGLMeshLoader.cpp')
   
-C:\Users\lenovo\Desktop\CarVsGang_TEAM\OpenGLMeshLoader.cpp(118,20): warning C4018: '<': signed/unsigned mismatch
+C:\Users\lenovo\Desktop\CarVsGang_TEAM\OpenGLMeshLoader.cpp(115,20): warning C4018: '<': signed/unsigned mismatch
 GLTexture.obj : warning LNK4075: ignoring '/EDITANDCONTINUE' due to '/INCREMENTAL:NO' specification
   OpenGLMeshLoader.vcxproj -> C:\Users\lenovo\Desktop\CarVsGang_TEAM\Debug\OpenGLMeshLoader19.exe

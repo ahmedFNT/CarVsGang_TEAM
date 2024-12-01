@@ -63,13 +63,12 @@ float rotation = 0.0f;
 // Model Variables
 
 Model_3DS model_1;
-Model_3DS model_2;
-Model_3DS model_3;
-Model_3DS model_4;
-Model_3DS model_vending;
+
 Model_3DS model_power;
 Model_3DS model_target;
 Model_3DS moon;
+Model_3DS building;
+Model_3DS building2;
 
 
 
@@ -98,9 +97,7 @@ GLTexture snowGround;
 GLTexture tex_icecube;
 GLTexture doorTex2;
 int numtargets = 0;
-bool bullet1hit = false;
-bool bullet2hit = false;
-bool bullet3hit = false;
+
 //================================================================================================//
 void addText(float x, float y, void* font, vector<char> vec) {//used to display text on screen
 	glPushMatrix();
@@ -255,6 +252,16 @@ Camera cam;
 std::chrono::steady_clock::time_point ringStartTime;
 
 
+
+
+
+
+
+
+
+
+
+
 class Player
 {
 public:
@@ -374,7 +381,6 @@ public:
 	}
 
 	void update() {
-
 		GLdouble dir = 0;
 		if (isInWall())
 			dir = isInWall();
@@ -640,15 +646,44 @@ public:
 Player player = Player(18, 2.35, 0, 0);
 
 
+class PowerUp {
+public:
+	Vector pos;
+	bool active;
+	PowerUp(Vector _pos) : pos(_pos), active(true) {}
+	void draw() {
+		if (active) {
+			glPushMatrix();
+			glTranslatef(pos.x, pos.y, pos.z); // Use 'pos' for translation
+			glScalef(0.1f, 0.1f, 0.1f); // Scale as needed
+			glRotatef(rotation, 0, 1, 0); // Adjust rotation if necessary
+			model_power.Draw(); // Assuming this is a valid model
+			glPopMatrix();
+		}
+	}
+	bool collect() {
+		if (active && getDistanceFromCenter(player.x, player.y, player.z, pos) < square(0.5)) {
+			active = false;     // Mark it as collected
+			return true;       // Indicates that it was collected
+		}
+		return false; // Not collected
+	}
+};
+PowerUp powerUp(Vector(11.5778, 2.35, -10.1411)); // Match with the drawn position
+float originalSpeed = player.speed; // Store original speed
+bool speedBoostActive = false; // Flag for speed boost
+std::chrono::steady_clock::time_point speedBoostStartTime;
+
+
+
+
 
 
 class targett {
 public:
 	Vector pos;
 	int type;
-
 	targett(Vector _pos, int _type) : pos(_pos), type(_type) {}
-
 	// Method to draw the target only if it is not picked up
 	void draw() {
 		// If it's picked up, return without drawing
@@ -737,6 +772,8 @@ void LoadAssets()
 	model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
+	building.Load("Models/building111/Small_Building_1.3ds");
+	building2.Load("Models/3DS-02/Building-02.3ds");
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
@@ -760,6 +797,23 @@ void updatee() {
 		scaleTarget -= 0.001;
 	else
 		scaleTarget += 0.001;
+	if (powerUp.collect()) {
+		cout << "Power-up collected!\n"; // Debug message
+		originalSpeed = player.speed; // Store original speed
+		player.speed *= 2; // Double the speed
+		speedBoostActive = true; // Activate the speed boost
+		speedBoostStartTime = std::chrono::steady_clock::now(); // Start timer
+	}
+
+	// Check if speed boost duration has elapsed
+	if (speedBoostActive) {
+		auto currentTime = std::chrono::steady_clock::now();
+		auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - speedBoostStartTime).count();
+		if (elapsedTime > 5) { // 5 seconds of speed boost
+			player.speed = originalSpeed; // Revert back to original speed
+			speedBoostActive = false; // Deactivate speed boost
+		}
+	}
 }
 
 void RenderGround()
@@ -795,14 +849,22 @@ void setUpFirstLevel() {
 	drawBox();
 	glPopMatrix();
 
-	
 	glPushMatrix();
-	glTranslatef(10,2, 10);
-	glScalef(0.2f, 0.5, 0.2f);
-	glRotatef(rotation, 0, 1, 0);
-	model_power.Draw();
+	glTranslatef(-18, 0, 5);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
 	glPopMatrix();
 
+	glPushMatrix();
+	glTranslatef(-18, 0, -5);
+	glScalef(0.1, 0.2f, 0.1f);
+	glRotatef(90, 0, 1, 0);
+	building2.Draw();
+	glPopMatrix();
+
+
+	powerUp.draw();
 
 	target1.draw();
 	target1.pickUp();
@@ -967,7 +1029,6 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
-
 	// Draw house Model
 	glPushMatrix();
 	glTranslatef(4.6, -0.03, 3);
@@ -1009,7 +1070,6 @@ void Keyboard(unsigned char key, int x, int y) {
 	case 'x':
 		player.thirdPerson();
 		break;
-
 	case 'i':
 		player.camera.Eye.y += .1;
 		break;
@@ -1070,11 +1130,11 @@ void keyUp(unsigned char key, int x, int y) {
 	case GLUT_KEY_ESCAPE:
 		exit(EXIT_SUCCESS);
 	}
-
 }
+
+
 void Special(int key, int x, int y) {
 	float a = 2.0;
-
 	switch (key) {
 	case GLUT_KEY_UP:
 		player.front = true;
@@ -1089,28 +1149,9 @@ void Special(int key, int x, int y) {
 		player.right = true;
 		break;
 	}
-
 }
 
-void SpecialUp(int key, int x, int y) {
-	float a = 2.0;
 
-	switch (key) {
-	case GLUT_KEY_UP:
-		player.front = false;
-		break;
-	case GLUT_KEY_DOWN:
-		player.back = false;
-		break;
-	case GLUT_KEY_LEFT:
-		player.left = false;
-		break;
-	case GLUT_KEY_RIGHT:
-		player.right = false;
-		break;
-	}
-
-}
 
 void mouseMove(int x, int y) {
 
@@ -1143,9 +1184,10 @@ void mouseMove(int x, int y) {
 		preX = x;
 		preY = y;
 	}
-
-
 }
+
+
+
 bool ending = false;
 
 
@@ -1182,7 +1224,6 @@ void moonlight() {
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, moonlight_color);
 
 }
-
 void decrementRealtime() {
 	static auto startTime = std::chrono::steady_clock::now();
 
@@ -1310,12 +1351,11 @@ void myDisplay(void)
 	}
 	if (numtargets == -1) {
 		numtargets++;
-		message.push_back(48 + numtargets); //silver
+		message.push_back(48 + numtargets);
 		numtargets--;
 	}
 	else {
-		message.push_back(48 + numtargets); //silver
-	}
+		message.push_back(48 + numtargets); 
 	addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
 
 	message.clear();
@@ -1331,17 +1371,15 @@ void myDisplay(void)
 	for (int i = 0; i < 6; i++) {
 		message.push_back("Time  "[i]);
 	}
-	// Assuming realtime is an integer
 	if (realtime < 100) {
-		message.push_back('0' + realtime / 10); // Convert tens digit
-		message.push_back('0' + realtime % 10); // Convert ones digit
+		message.push_back('0' + realtime / 10);
+		message.push_back('0' + realtime % 10); 
 	}
 	else {
-		message.push_back('0' + realtime / 100); // Convert hundreds digit
-		message.push_back('0' + (realtime % 100) / 10); // Convert tens digit
-		message.push_back('0' + realtime % 10); // Convert ones digit
+		message.push_back('0' + realtime / 100); 
+		message.push_back('0' + (realtime % 100) / 10); 
+		message.push_back('0' + realtime % 10); 
 	}
-
 
 	addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
 	glEnable(GL_TEXTURE_2D);
@@ -1377,7 +1415,6 @@ void main(int argc, char** argv)
 	glutKeyboardFunc(Keyboard);
 	glutKeyboardUpFunc(keyUp);
 	glutSpecialFunc(Special);
-	glutSpecialUpFunc(SpecialUp);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_NORMALIZE);
 	glEnable(GL_COLOR_MATERIAL);
