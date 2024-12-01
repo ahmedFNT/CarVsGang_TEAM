@@ -69,7 +69,6 @@ Model_3DS model_target;
 
 
 
-
 //envioment 2
 Model_3DS model_house;
 Model_3DS model_tree;
@@ -771,6 +770,7 @@ void LoadAssets()
 	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
+	tex_ground.Load("Textures/sand.bmp");
 	tex_box.Load("Textures/wood.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
