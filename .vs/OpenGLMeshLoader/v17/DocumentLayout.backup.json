@@ -1,9 +1,9 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\lenovo\\Desktop\\CarVsGang_TEAM\\",
+  "WorkspaceRootPath": "H:\\guc\\Semester 6\u00267 Courses\\Final Project\\CarVsGang_TEAM\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{2EE1F2C2-040C-46D8-8332-127B746115A6}|OpenGLMeshLoader.vcxproj|C:\\Users\\lenovo\\Desktop\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "AbsoluteMoniker": "D:0:0:{2EE1F2C2-040C-46D8-8332-127B746115A6}|OpenGLMeshLoader.vcxproj|H:\\guc\\Semester 6\u00267 Courses\\Final Project\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{2EE1F2C2-040C-46D8-8332-127B746115A6}|OpenGLMeshLoader.vcxproj|solutionrelative:OpenGLMeshLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
@@ -14,8 +14,20 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 4,
           "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:3:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{08a1bf1d-7967-4afc-8253-1790862ab8c9}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{26341fe2-71dd-46fd-bb1b-2e51a92a0d64}"
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
@@ -24,11 +36,11 @@
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "OpenGLMeshLoader.cpp",
-              "DocumentMoniker": "C:\\Users\\lenovo\\Desktop\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp",
+              "DocumentMoniker": "H:\\guc\\Semester 6\u00267 Courses\\Final Project\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp",
               "RelativeDocumentMoniker": "OpenGLMeshLoader.cpp",
-              "ToolTip": "C:\\Users\\lenovo\\Desktop\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp*",
+              "ToolTip": "H:\\guc\\Semester 6\u00267 Courses\\Final Project\\CarVsGang_TEAM\\OpenGLMeshLoader.cpp*",
               "RelativeToolTip": "OpenGLMeshLoader.cpp*",
-              "ViewState": "AgIAAAcDAAAAAAAAAAD4vxUDAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAOMCAAAAAAAAAIAwwPgCAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2024-12-01T19:21:15.853Z",
               "EditorCaption": ""

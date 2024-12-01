@@ -31,8 +31,8 @@ void drawPlayer(double x, double y, double z, double rotation);
 void setUpSecondLevel();
 void setUpFirstLevel();
 //================================================================================================//
-int WIDTH = 1920;
-int HEIGHT = 1080;
+int WIDTH = 1200;
+int HEIGHT = 800;
 bool level1Passed = false;
 bool bulletHitTarget = false;
 bool collectedBullet = false;
@@ -66,10 +66,10 @@ Model_3DS model_1;
 Model_3DS model_2;
 Model_3DS model_3;
 Model_3DS model_4;
-Model_3DS model_vending;
+
 Model_3DS model_power;
 Model_3DS model_target;
-Model_3DS moon;
+
 
 
 
@@ -82,21 +82,9 @@ Model_3DS model_CJ;
 // Textures
 GLTexture tex_ground;
 GLTexture leve12Ground;
-GLTexture wallTex;
-GLTexture level2Wall;
-GLTexture boarderWall;
-GLTexture doorTex1;
-GLTexture goldTex;
-GLTexture silverTex;
-GLTexture elevatorTex;
-GLTexture slider;
-GLTexture red;
-GLTexture portalTex;
 GLTexture tex_box;
-GLTexture doorT;
-GLTexture snowGround;
 GLTexture tex_icecube;
-GLTexture doorTex2;
+
 int numtargets = 0;
 bool bullet1hit = false;
 bool bullet2hit = false;
@@ -740,14 +728,14 @@ void LoadAssets()
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
-	//model_tree.Load("Models/tree/Date Palm.3ds");
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/tree/Bush1.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
+
 	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
-	tex_ground.Load("Textures/sand.bmp");
+	leve12Ground.Load("Textures/ground1.bmp");
 	tex_box.Load("Textures/wood.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
@@ -767,7 +755,7 @@ void RenderGround()
 	glColor3f(0.6, 0.6, 0.6);
 	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
-	else glBindTexture(GL_TEXTURE_2D, tex_icecube.texture[0]);
+	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
 	glPushMatrix();
 	glBegin(GL_QUADS);
 	glNormal3f(0, 1, 0);
@@ -826,6 +814,7 @@ void refresh(int) { // 100 frames per second
 void setUpSecondLevel() {
 	
 	RenderGround();
+
 	glPushMatrix();
 	glTranslatef(15, 3.8, -20);
 	glScalef(3.2, 3.1, 3.2);
@@ -970,7 +959,7 @@ void setUpSecondLevel() {
 
 	// Draw house Model
 	glPushMatrix();
-	glTranslatef(4.6, -0.03, 3);
+	glTranslatef(4.6, -0.04, 3);
 	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
