@@ -809,12 +809,12 @@ void RenderGround()
 	glColor3f(0.6, 0.6, 0.6);
 	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
-<<<<<<< HEAD
+
 	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
 
-=======
-	else glBindTexture(GL_TEXTURE_2D, tex_icecube.texture[0]);
->>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
+
+	
+
 	glPushMatrix();
 	glScalef(10, 1, 10);
 
@@ -887,14 +887,13 @@ void refresh(int) { // 100 frames per second
 void setUpSecondLevel() {
 
 	RenderGround();
-<<<<<<< HEAD
 
 
 
 
 
-=======
->>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
+
+
 	glPushMatrix();
 	glTranslatef(15, 3.8, -20);
 	glScalef(3.2, 3.1, 3.2);
@@ -1038,11 +1037,11 @@ void setUpSecondLevel() {
 
 	// Draw house Model
 	glPushMatrix();
-<<<<<<< HEAD
+
 	glTranslatef(4.6, -0.07, 3);
-=======
+
 	glTranslatef(4.6, -0.03, 3);
->>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
+
 	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
@@ -1304,7 +1303,7 @@ void myDisplay(void)
 		win = true;
 		last++;
 	}
-	if ((realtime == 0 ) && last == 0) {
+	if ((realtime == 0) && last == 0) {
 		lose = true;
 		printf("ZZZZZZZZZZZZZZZZ1");
 		last++;
@@ -1342,7 +1341,7 @@ void myDisplay(void)
 	if (!level1Passed && level != 2) {
 		if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
 			level1Passed = true;
-			
+
 		}
 	}
 
@@ -1366,38 +1365,40 @@ void myDisplay(void)
 		numtargets--;
 	}
 	else {
-		message.push_back(48 + numtargets); 
-	addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
+		message.push_back(48 + numtargets);
+		addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
 
-	message.clear();
+		message.clear();
 
-	glColor3f(1, 1, 1); //level
-	for (int i = 0; i < 6; i++) {
-		message.push_back("Level "[i]);
-	}
-	message.push_back(48 + level);
-	addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
-	message.clear();
-	glColor3f(1, 1, 1); //level
-	for (int i = 0; i < 6; i++) {
-		message.push_back("Time  "[i]);
-	}
-	if (realtime < 100) {
-		message.push_back('0' + realtime / 10);
-		message.push_back('0' + realtime % 10); 
-	}
-	else {
-		message.push_back('0' + realtime / 100); 
-		message.push_back('0' + (realtime % 100) / 10); 
-		message.push_back('0' + realtime % 10); 
-	}
+		glColor3f(1, 1, 1); //level
+		for (int i = 0; i < 6; i++) {
+			message.push_back("Level "[i]);
+		}
+		message.push_back(48 + level);
+		addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
+		message.clear();
+		glColor3f(1, 1, 1); //level
+		for (int i = 0; i < 6; i++) {
+			message.push_back("Time  "[i]);
+		}
+		if (realtime < 100) {
+			message.push_back('0' + realtime / 10);
+			message.push_back('0' + realtime % 10);
+		}
+		else {
+			message.push_back('0' + realtime / 100);
+			message.push_back('0' + (realtime % 100) / 10);
+			message.push_back('0' + realtime % 10);
+		}
 
-	addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
-	glEnable(GL_TEXTURE_2D);
-	glutSwapBuffers();
-	printf("" + win);
-	glFlush();
+		addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
+		glEnable(GL_TEXTURE_2D);
+		glutSwapBuffers();
+		printf("" + win);
+		glFlush();
+	}
 }
+
 
 void setupCamera() {
 	glMatrixMode(GL_PROJECTION);
