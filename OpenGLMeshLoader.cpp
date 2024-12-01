@@ -31,8 +31,8 @@ void drawPlayer(double x, double y, double z, double rotation);
 void setUpSecondLevel();
 void setUpFirstLevel();
 //================================================================================================//
-int WIDTH = 1200;
-int HEIGHT = 800;
+int WIDTH = 1920;
+int HEIGHT = 1080;
 bool level1Passed = false;
 bool bulletHitTarget = false;
 bool collectedBullet = false;
@@ -63,9 +63,6 @@ float rotation = 0.0f;
 // Model Variables
 
 Model_3DS model_1;
-Model_3DS model_2;
-Model_3DS model_3;
-Model_3DS model_4;
 
 Model_3DS model_power;
 Model_3DS model_target;
@@ -243,6 +240,16 @@ Camera cam;
 std::chrono::steady_clock::time_point ringStartTime;
 
 
+
+
+
+
+
+
+
+
+
+
 class Player
 {
 public:
@@ -362,7 +369,6 @@ public:
 	}
 
 	void update() {
-
 		GLdouble dir = 0;
 		if (isInWall())
 			dir = isInWall();
@@ -634,9 +640,7 @@ class targett {
 public:
 	Vector pos;
 	int type;
-
 	targett(Vector _pos, int _type) : pos(_pos), type(_type) {}
-
 	// Method to draw the target only if it is not picked up
 	void draw() {
 		// If it's picked up, return without drawing
@@ -728,11 +732,11 @@ void LoadAssets()
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
+	//model_tree.Load("Models/tree/Date Palm.3ds");
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/tree/Bush1.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
-
 	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
@@ -748,6 +752,23 @@ void updatee() {
 		scaleTarget -= 0.001;
 	else
 		scaleTarget += 0.001;
+	if (powerUp.collect()) {
+		cout << "Power-up collected!\n"; // Debug message
+		originalSpeed = player.speed; // Store original speed
+		player.speed *= 2; // Double the speed
+		speedBoostActive = true; // Activate the speed boost
+		speedBoostStartTime = std::chrono::steady_clock::now(); // Start timer
+	}
+
+	// Check if speed boost duration has elapsed
+	if (speedBoostActive) {
+		auto currentTime = std::chrono::steady_clock::now();
+		auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - speedBoostStartTime).count();
+		if (elapsedTime > 5) { // 5 seconds of speed boost
+			player.speed = originalSpeed; // Revert back to original speed
+			speedBoostActive = false; // Deactivate speed boost
+		}
+	}
 }
 
 void RenderGround()
@@ -755,8 +776,12 @@ void RenderGround()
 	glColor3f(0.6, 0.6, 0.6);
 	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
+<<<<<<< HEAD
 	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
 
+=======
+	else glBindTexture(GL_TEXTURE_2D, tex_icecube.texture[0]);
+>>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
 	glPushMatrix();
 	glScalef(10, 1, 10);
 
@@ -786,14 +811,26 @@ void setUpFirstLevel() {
 	drawBox();
 	glPopMatrix();
 
-	
 	glPushMatrix();
 	glTranslatef(10,2, 10);
 	glScalef(0.2f, 0.5, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
 	model_power.Draw();
+	glTranslatef(-18, 0, 5);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
 	glPopMatrix();
 
+	glPushMatrix();
+	glTranslatef(-18, 0, -5);
+	glScalef(0.1, 0.2f, 0.1f);
+	glRotatef(90, 0, 1, 0);
+	building2.Draw();
+	glPopMatrix();
+
+
+	powerUp.draw();
 
 	target1.draw();
 	target1.pickUp();
@@ -817,11 +854,14 @@ void refresh(int) { // 100 frames per second
 void setUpSecondLevel() {
 
 	RenderGround();
+<<<<<<< HEAD
 
 
 
 
 
+=======
+>>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
 	glPushMatrix();
 	glTranslatef(15, 3.8, -20);
 	glScalef(3.2, 3.1, 3.2);
@@ -966,7 +1006,11 @@ void setUpSecondLevel() {
 
 	// Draw house Model
 	glPushMatrix();
+<<<<<<< HEAD
 	glTranslatef(4.6, -0.07, 3);
+=======
+	glTranslatef(4.6, -0.03, 3);
+>>>>>>> 1fc49f372e2f0c2c351e649a983cdfff5b0101c8
 	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
@@ -1005,7 +1049,6 @@ void Keyboard(unsigned char key, int x, int y) {
 	case 'x':
 		player.thirdPerson();
 		break;
-
 	case 'i':
 		player.camera.Eye.y += .1;
 		break;
@@ -1066,11 +1109,11 @@ void keyUp(unsigned char key, int x, int y) {
 	case GLUT_KEY_ESCAPE:
 		exit(EXIT_SUCCESS);
 	}
-
 }
+
+
 void Special(int key, int x, int y) {
 	float a = 2.0;
-
 	switch (key) {
 	case GLUT_KEY_UP:
 		player.front = true;
@@ -1085,28 +1128,9 @@ void Special(int key, int x, int y) {
 		player.right = true;
 		break;
 	}
-
 }
 
-void SpecialUp(int key, int x, int y) {
-	float a = 2.0;
 
-	switch (key) {
-	case GLUT_KEY_UP:
-		player.front = false;
-		break;
-	case GLUT_KEY_DOWN:
-		player.back = false;
-		break;
-	case GLUT_KEY_LEFT:
-		player.left = false;
-		break;
-	case GLUT_KEY_RIGHT:
-		player.right = false;
-		break;
-	}
-
-}
 
 void mouseMove(int x, int y) {
 
@@ -1139,9 +1163,10 @@ void mouseMove(int x, int y) {
 		preX = x;
 		preY = y;
 	}
-
-
 }
+
+
+
 bool ending = false;
 
 
@@ -1178,7 +1203,6 @@ void moonlight() {
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, moonlight_color);
 
 }
-
 void decrementRealtime() {
 	static auto startTime = std::chrono::steady_clock::now();
 
@@ -1307,11 +1331,11 @@ void myDisplay(void)
 	if (numtargets == -1) {
 		numtargets++;
 		message.push_back(48 + numtargets); //silver
+		message.push_back(48 + numtargets);
 		numtargets--;
 	}
 	else {
-		message.push_back(48 + numtargets); //silver
-	}
+		message.push_back(48 + numtargets); 
 	addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
 
 	message.clear();
@@ -1331,13 +1355,17 @@ void myDisplay(void)
 	if (realtime < 100) {
 		message.push_back('0' + realtime / 10); // Convert tens digit
 		message.push_back('0' + realtime % 10); // Convert ones digit
+		message.push_back('0' + realtime / 10);
+		message.push_back('0' + realtime % 10); 
 	}
 	else {
 		message.push_back('0' + realtime / 100); // Convert hundreds digit
 		message.push_back('0' + (realtime % 100) / 10); // Convert tens digit
 		message.push_back('0' + realtime % 10); // Convert ones digit
+		message.push_back('0' + realtime / 100); 
+		message.push_back('0' + (realtime % 100) / 10); 
+		message.push_back('0' + realtime % 10); 
 	}
-
 
 	addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
 	glEnable(GL_TEXTURE_2D);
@@ -1373,7 +1401,6 @@ void main(int argc, char** argv)
 	glutKeyboardFunc(Keyboard);
 	glutKeyboardUpFunc(keyUp);
 	glutSpecialFunc(Special);
-	glutSpecialUpFunc(SpecialUp);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_NORMALIZE);
 	glEnable(GL_COLOR_MATERIAL);
