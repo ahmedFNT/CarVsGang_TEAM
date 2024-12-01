@@ -756,7 +756,10 @@ void RenderGround()
 	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
 	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
+
 	glPushMatrix();
+	glScalef(10, 1, 10);
+
 	glBegin(GL_QUADS);
 	glNormal3f(0, 1, 0);
 	glTexCoord2f(0, 0);	
@@ -812,8 +815,12 @@ void refresh(int) { // 100 frames per second
 
 
 void setUpSecondLevel() {
-	
+
 	RenderGround();
+
+
+
+
 
 	glPushMatrix();
 	glTranslatef(15, 3.8, -20);
@@ -959,7 +966,7 @@ void setUpSecondLevel() {
 
 	// Draw house Model
 	glPushMatrix();
-	glTranslatef(4.6, -0.04, 3);
+	glTranslatef(4.6, -0.07, 3);
 	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
