@@ -770,7 +770,7 @@ void LoadAssets()
 	//model_tree.Load("Models/tree/Date Palm.3ds");
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
-	model_bush.Load("Models/bush/Bush1.3ds");
+	model_bush.Load("Models/bush/Bush2.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
 	// Loading texture files	
 	//tex_bush.Load("Models/bush/bush_text.bmp");
