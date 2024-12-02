@@ -83,6 +83,7 @@ GLTexture leve12Ground;
 GLTexture tex_box;
 GLTexture tex_icecube;
 GLTexture doorTex2;
+GLTexture tex_bush;
 int numtargets = 0;
 
 //================================================================================================//
@@ -767,9 +768,10 @@ void LoadAssets()
 	//model_tree.Load("Models/tree/Date Palm.3ds");
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
-	model_bush.Load("Models/tree/Bush1.3ds");
+	model_bush.Load("Models/bush/Bush1.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
-	// Loading texture files
+	// Loading texture files	
+	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
 	tex_ground.Load("Textures/sand.bmp");
@@ -835,6 +837,7 @@ void RenderGround()
 
 
 void setUpFirstLevel() {
+	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 	RenderGround();
 
 	glPushMatrix();
@@ -887,12 +890,6 @@ void refresh(int) { // 100 frames per second
 void setUpSecondLevel() {
 
 	RenderGround();
-
-
-
-
-
-
 
 	glPushMatrix();
 	glTranslatef(15, 3.8, -20);
@@ -956,72 +953,82 @@ void setUpSecondLevel() {
 	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(8.6, 0.3, 13);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -11);
-	glScalef(0.5, 0.5, 0.5);
+	glScalef(0.001, 0.0025, 0.001);
+	glScalef(0.5, 0.5, 0.5);	
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -11);
-	glScalef(0.5, 0.5, 0.5);
+	glScalef(0.001, 0.0025, 0.001);
+	glScalef(0.5, 0.5, 0.5);	
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -21);
-	glScalef(0.5, 0.5, 0.5);
+	glScalef(0.001, 0.0025, 0.001);
+	glScalef(0.5, 0.5, 0.5);	
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -21);
-	glScalef(0.5, 0.5, 0.5);
+	glScalef(0.001, 0.0025, 0.001);
+	glScalef(0.5, 0.5, 0.5);	
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(4.6, 0.3, 23);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-4.6, 0.3, 21);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-24.6, 0.3, 21);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-2.6, 0.3, -21);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	// Draw Bush Model 
+	//// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-12.6, 0.3, -21);
+	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
