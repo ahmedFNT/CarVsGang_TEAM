@@ -3,6 +3,7 @@
 #include "GLTexture.h"
 #include <algorithm>
 #include <glut.h>
+#include <glew.h>
 #include <math.h>
 #include <iostream>
 #include <string>
@@ -19,6 +20,7 @@
 #include <random>
 #include <vector>
 #include <tuple>
+
 
 
 
@@ -812,26 +814,46 @@ void RenderGround()
 	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
 
-	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
+	else { 
+		
+		glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]); 
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		  /*glEnable(GL_TEXTURE_2D);*/
+	};
 
 
 	
 
 	glPushMatrix();
-	glScalef(10, 1, 10);
+
 
 	glBegin(GL_QUADS);
 	glNormal3f(0, 1, 0);
-	glTexCoord2f(0, 0);	
-	glVertex3f(-20, 0, -20);
-	glTexCoord2f(5, 0);
-	glVertex3f(20, 0, -20);
-	glTexCoord2f(5, 5);
-	glVertex3f(20, 0, 20);
-	glTexCoord2f(0, 5);
-	glVertex3f(-20, 0, 20);
+
+	// Bottom-left corner
+	glTexCoord2f(0, 0);
+	glVertex3f(-200, 0, -200);
+
+	// Bottom-right corner
+	glTexCoord2f(50, 0);
+	glVertex3f(200, 0, -200);
+
+	// Top-right corner
+	glTexCoord2f(50, 50);
+	glVertex3f(200, 0, 200);
+
+	// Top-left corner
+	glTexCoord2f(0, 50);
+	glVertex3f(-200, 0, 200);
+
 	glEnd();
 	glPopMatrix();
+
+
+
 	glColor3f(1, 1, 1);	
 }
 
@@ -1045,11 +1067,11 @@ void setUpSecondLevel() {
 	// Draw house Model
 	glPushMatrix();
 
-	glTranslatef(4.6, -0.07, 3);
+	glTranslatef(4.6, -0.12, 3);
 
-	glTranslatef(4.6, -0.03, 3);
+	glScalef(0.025, 0.04, 0.025);
 
-	glScalef(0.025, 0.025, 0.025);
+
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
 	glPopMatrix();
