@@ -1,7 +1,6 @@
 #include "TextureBuilder.h"
 #include "Model_3DS.h"
 #include "GLTexture.h"
-#include <algorithm>
 #include <glut.h>
 #include <glew.h>
 #include <math.h>
@@ -20,6 +19,10 @@
 #include <random>
 #include <vector>
 #include <tuple>
+
+#define NOMINMAX
+#include <algorithm>
+
 
 
 
@@ -251,53 +254,105 @@ std::chrono::steady_clock::time_point ringStartTime;
 
 
 
-
 class Player
 {
 public:
 	GLdouble x, y, z, r;
-	GLdouble speed = 0.2;
+	GLdouble speed = 0.0;
+	GLdouble maxSpeed = 0.5; // Increased from 0.2
+	GLdouble acceleration = 0.02; // Increased from 0.01
+	GLdouble deceleration = 0.03; // Increased from 0.02
+	GLdouble turnSpeed = 5.0; // Increased from 2.0
+
 	Camera camera;
-	bool left = false, right = false, front = false, back = false, isFirstPerson = true;
+	bool isFirstPerson = true;
+
 	Player(GLdouble _x, GLdouble _y, GLdouble _z, GLdouble _r) {
-		x = _x; 
-		y = _y; 
-		z = _z;	
+		x = _x;
+		y = _y;
+		z = _z;
 		r = _r;
 	}
 
-	void rotateY(double m) {
-		if (isFirstPerson) {
-			camera.Eye.x = x - .3 * cos(DEG2RAD(-r));
-			camera.Eye.z = z - .3 * sin(DEG2RAD(-r));
-			camera.Eye.y = 3;
-			camera.At.x = x - 8 * cos(DEG2RAD(-r));
-			camera.At.z = z - 8 * sin(DEG2RAD(-r));
-
+	void update() {
+		GLdouble dir = isInWall();
+		if (dir != 0) {
+			handleCollision(dir);
 		}
 		else {
-			camera.Eye.x = x + 5 * cos(DEG2RAD(-r));
-			camera.Eye.z = z + 5 * sin(DEG2RAD(-r));
-			camera.Eye.y = 5;
-			camera.At.x = x - 8 * cos(DEG2RAD(-r));
-			camera.At.z = z - 8 * sin(DEG2RAD(-r));
-		}
-		r += m;
-		r = (r / 360 - (int)r / 360) * 360;
+			// Change back to positive speed for forward movement
+			GLdouble newX = x + speed * cos(DEG2RAD(-r));
+			GLdouble newZ = z + speed * sin(DEG2RAD(-r));
 
+			if (newX >= -19 && newX <= 19 && newZ >= -19 && newZ <= 19) {
+				x = newX;
+				z = newZ;
+			}
+			else {
+				speed = 0;
+			}
+		}
+		updateCamera();
 	}
-	void moveY(double m) {
-		camera.moveY(m);
+
+	void accelerate() {
+		speed = (std::min)(speed + acceleration, maxSpeed);
 	}
+
+	void decelerate() {
+		speed = (std::max)(speed - deceleration, -maxSpeed / 2);
+	}
+
+	void brake() {
+		speed = 0;
+	}
+
+	void turn(double angle) {
+		if (std::abs(speed) > 0.01) {
+			r -= angle * turnSpeed * (speed / maxSpeed);
+			r = fmod(r, 360.0);
+		}
+	}
+
+	void updateCamera() {
+		if (isFirstPerson) {
+			camera.Eye = Vector(x, y + 1.5, z);
+			camera.At = Vector(x + cos(DEG2RAD(-r)), y + 1.5, z + sin(DEG2RAD(-r)));
+		}
+		else {
+			camera.Eye = Vector(x - 5 * cos(DEG2RAD(-r)), y + 3, z - 5 * sin(DEG2RAD(-r)));
+			camera.At = Vector(x, y + 1, z);
+		}
+		camera.Up = Vector(0, 1, 0);
+	}
+
+	void toggleView() {
+		isFirstPerson = !isFirstPerson;
+		updateCamera();
+	}
+
+	void handleCollision(GLdouble dir) {
+		speed = 0;
+		GLdouble adjustment = 0.1;
+		switch (static_cast<int>(dir)) {
+		case 1: x += adjustment; break;
+		case 2: x -= adjustment; break;
+		case 3: z += adjustment; break;
+		case 4: z -= adjustment; break;
+		}
+	}
+
+
+
 
 
 	void draw() {
 		glPushMatrix();
 		glTranslated(x, 0, z);
-		glRotated(r, 0, 1, 0);
+		glRotated(r + 180, 0, 1, 0);
 		glPushMatrix();
 		glRotated(-90, 0, 1, 0);
-		glScaled(1,1,1);
+		glScaled(1, 1, 1);
 		model_1.Draw();
 		glPopMatrix();
 		glEnable(GL_TEXTURE_2D);
@@ -345,144 +400,6 @@ public:
 
 	}
 
-	void firstPerson() {
-		isFirstPerson = true;
-		camera.Up.x = 0;
-		camera.Up.y = 1;
-		camera.Up.z = 0;
-		camera.Eye.x = x - .3 * cos(DEG2RAD(-r));
-		camera.Eye.z = z - .3 * sin(DEG2RAD(-r));
-		camera.Eye.y = 3;
-		camera.At.x = x - 8 * cos(DEG2RAD(-r));
-		camera.At.z = z - 8 * sin(DEG2RAD(-r));
-	}
-
-	void thirdPerson() {
-
-		isFirstPerson = false;
-		camera.Up.x = 0;
-		camera.Up.y = 1;
-		camera.Up.z = 0;
-		camera.Eye.x = x + 5 * cos(DEG2RAD(-r));
-		camera.Eye.z = z + 5 * sin(DEG2RAD(-r));
-		camera.Eye.y = 5;
-		camera.At.x = x - 8 * cos(DEG2RAD(-r));
-		camera.At.z = z - 8 * sin(DEG2RAD(-r));
-	}
-
-	void update() {
-		GLdouble dir = 0;
-		if (isInWall())
-			dir = isInWall();
-		Vector look = camera.At - camera.Eye;
-		if (left) {
-			if (look.z >= 0 && dir == 2)
-				return;
-			if (look.z < 0 && dir == 1)
-				return;
-			if (look.x >= 0 && dir == 3)
-				return;
-			if (look.x < 0 && dir == 4)
-				return;
-			Vector vec = Vector(0, 0, 0);
-			vec.x = camera.Eye.x;
-			vec.y = camera.Eye.y;
-			vec.z = camera.Eye.z;
-			camera.moveX(speed);
-			vec = camera.Eye - vec;
-			x += vec.x;
-			z += vec.z;
-		}
-		if (right) {
-			if (look.z >= 0 && dir == 1)
-				return;
-			if (look.z < 0 && dir == 2)
-				return;
-			if (look.x >= 0 && dir == 4)
-				return;
-			if (look.x < 0 && dir == 3)
-				return;
-			Vector vec = Vector(0, 0, 0);
-			vec.x = camera.Eye.x;
-			vec.y = camera.Eye.y;
-			vec.z = camera.Eye.z;
-			camera.moveX(-speed);
-			vec = camera.Eye - vec;
-			x += vec.x;
-			z += vec.z;
-		}
-		if (front) {
-			if (look.x >= 0 && dir == 2)
-				return;
-			if (look.x < 0 && dir == 1)
-				return;
-			if (look.z >= 0 && dir == 4)
-				return;
-			if (look.z < 0 && dir == 3)
-				return;
-			//z -= speed;
-			Vector vec = Vector(0, 0, 0);
-			vec.x = camera.Eye.x;
-			vec.y = camera.Eye.y;
-			vec.z = camera.Eye.z;
-			camera.moveZ(speed);
-			vec = camera.Eye - vec;
-			x += vec.x;
-			z += vec.z;
-
-		}
-		if (back) {
-			if (look.x >= 0 && dir == 1)
-				return;
-			if (look.x < 0 && dir == 2)
-				return;
-			if (look.z >= 0 && dir == 3)
-				return;
-			if (look.z < 0 && dir == 4)
-				return;
-			//z += speed;
-			Vector vec = Vector(0, 0, 0);
-			vec.x = camera.Eye.x;
-			vec.y = camera.Eye.y;
-			vec.z = camera.Eye.z;
-			camera.moveZ(-speed);
-			vec = camera.Eye - vec;
-			x += vec.x;
-			z += vec.z;
-		}
-
-		if (x > 19) {
-			x = 19;
-			if (isFirstPerson) firstPerson();
-			else thirdPerson();
-
-		}
-
-		if (z > 19) {
-			z = 19;
-			if (isFirstPerson) firstPerson();
-			else thirdPerson();
-
-		}
-
-		if (x < -19 && !level1Passed) {
-			x = -19;
-			if (isFirstPerson) firstPerson();
-			else thirdPerson();
-
-		}
-
-		if (z < -19) {
-			z = -19;
-			if (isFirstPerson) firstPerson();
-			else thirdPerson();
-
-		}
-		if (level1Passed) {
-
-		}
-
-	}
 
 
 
@@ -703,10 +620,10 @@ public:
 
 
 targett target1 = targett(Vector(10, 2, -15), 0),
-		target2 = targett(Vector(10, 2, 15), 0),
-		target3 = targett(Vector(10, 2, 11), 0),
-		target4 = targett(Vector(10, 2, -11), 0),
-		target5 = targett(Vector(10, 2, 7), 0);
+target2 = targett(Vector(10, 2, 15), 0),
+target3 = targett(Vector(10, 2, 11), 0),
+target4 = targett(Vector(10, 2, -11), 0),
+target5 = targett(Vector(10, 2, 7), 0);
 
 
 
@@ -750,7 +667,7 @@ void drawBox() {
 	glTexCoord2f(0.0f, 0.0f); glVertex3f(0.5f, -0.5f, -0.5f);
 	glTexCoord2f(1.0f, 0.0f); glVertex3f(0.5f, -0.5f, 0.5f);
 	glEnd();
-	glDisable(GL_TEXTURE_2D); 
+	glDisable(GL_TEXTURE_2D);
 };
 
 
@@ -783,7 +700,7 @@ void LoadAssets()
 
 
 void updatee() {
-	rotation += 0.001; 
+	rotation += 0.001;
 	printf("nn%d", realtime);
 	if (scaleTarget >= 0.15)
 		scaleTarget -= 0.001;
@@ -811,21 +728,21 @@ void updatee() {
 void RenderGround()
 {
 	glColor3f(0.6, 0.6, 0.6);
-	glEnable(GL_TEXTURE_2D);	
+	glEnable(GL_TEXTURE_2D);
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
 
-	else { 
-		
-		glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]); 
+	else {
+
+		glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		  /*glEnable(GL_TEXTURE_2D);*/
+		/*glEnable(GL_TEXTURE_2D);*/
 	};
 
 
-	
+
 
 	glPushMatrix();
 
@@ -854,12 +771,13 @@ void RenderGround()
 
 
 
-	glColor3f(1, 1, 1);	
+	glColor3f(1, 1, 1);
 }
 
 
 void setUpFirstLevel() {
-	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, tex);
 	RenderGround();
 
 	glPushMatrix();
@@ -870,7 +788,7 @@ void setUpFirstLevel() {
 	glPopMatrix();
 
 	glPushMatrix();
-	glTranslatef(10,2, 10);
+	glTranslatef(10, 2, 10);
 	glScalef(0.2f, 0.5, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
 	model_power.Draw();
@@ -901,6 +819,8 @@ void setUpFirstLevel() {
 	target5.draw();
 	target5.pickUp();
 	gameReady = true;
+
+	glDisable(GL_TEXTURE_2D);
 }
 
 void refresh(int) { // 100 frames per second
@@ -910,7 +830,8 @@ void refresh(int) { // 100 frames per second
 
 
 void setUpSecondLevel() {
-
+	glEnable(GL_TEXTURE_2D);
+	glBindTexture(GL_TEXTURE_2D, tex);
 	RenderGround();
 
 	glPushMatrix();
@@ -984,7 +905,7 @@ void setUpSecondLevel() {
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -11);
 	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);	
+	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
@@ -993,7 +914,7 @@ void setUpSecondLevel() {
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -11);
 	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);	
+	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
@@ -1001,7 +922,7 @@ void setUpSecondLevel() {
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);	
+	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
@@ -1009,7 +930,7 @@ void setUpSecondLevel() {
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);	
+	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
@@ -1067,7 +988,7 @@ void setUpSecondLevel() {
 	// Draw house Model
 	glPushMatrix();
 
-	glTranslatef(4.6, -0.12, 3);
+	glTranslatef(4.6, -0.15, 3);
 
 	glScalef(0.025, 0.04, 0.025);
 
@@ -1076,11 +997,22 @@ void setUpSecondLevel() {
 	model_house.Draw();
 	glPopMatrix();
 	gameReady = true;
+
+	glDisable(GL_TEXTURE_2D);
 }
 
 
 
-
+void Mouse(int button, int state, int x, int y) {
+	if (state == GLUT_DOWN) {
+		switch (button) {
+		case GLUT_LEFT_BUTTON:
+		case GLUT_RIGHT_BUTTON:
+			player.toggleView();
+			break;
+		}
+	}
+}
 
 
 void Keyboard(unsigned char key, int x, int y) {
@@ -1088,26 +1020,19 @@ void Keyboard(unsigned char key, int x, int y) {
 	Vector gunVector = Vector(player.x - 0.5 * sin(DEG2RAD(player.r)), 2, player.z - .5 * cos(DEG2RAD(player.r)));
 	switch (key) {
 	case 'w':
-		player.front = true;
-		//player.camera.moveY(d);
+		player.accelerate();
 		break;
 	case 's':
-		player.back = true;
-		//player.camera.moveY(-d);
+		player.decelerate();
 		break;
 	case 'a':
-		player.left = true;
-		//player.camera.moveX(d);
+		player.turn(-1);
 		break;
 	case 'd':
-		player.right = true;
-		//player.camera.moveX(-d);
+		player.turn(1);
 		break;
-	case 'z':
-		player.firstPerson();
-		break;
-	case 'x':
-		player.thirdPerson();
+	case 'm':
+		player.brake();
 		break;
 	case 'i':
 		player.camera.Eye.y += .1;
@@ -1139,91 +1064,9 @@ void Keyboard(unsigned char key, int x, int y) {
 
 }
 
-void keyUp(unsigned char key, int x, int y) {
-
-	switch (key) {
-	case 'w':
-		player.front = false;
-		//player.camera.moveY(d);s
-		break;
-	case 's':
-		player.back = false;
-		//player.camera.moveY(-d);
-		break;
-	case 'a':
-		player.left = false;
-		//player.camera.moveX(d);
-		break;
-	case 'd':
-		player.right = false;
-		//player.camera.moveX(-d);
-		break;
-	case 'q':
-		//player.camera.moveZ(d);
-		break;
-	case 'e':
-		break;
-	case '1':
-		//player.firstPerson();
-		break;
-	case GLUT_KEY_ESCAPE:
-		exit(EXIT_SUCCESS);
-	}
-}
-
-
-void Special(int key, int x, int y) {
-	float a = 2.0;
-	switch (key) {
-	case GLUT_KEY_UP:
-		player.front = true;
-		break;
-	case GLUT_KEY_DOWN:
-		player.back = true;
-		break;
-	case GLUT_KEY_LEFT:
-		player.left = true;
-		break;
-	case GLUT_KEY_RIGHT:
-		player.right = true;
-		break;
-	}
-}
 
 
 
-void mouseMove(int x, int y) {
-
-	if (!gameReady)
-	{
-		return;
-	}
-	if (x > preX) {
-		player.rotateY(-1);
-
-	}
-	else if (x < preX) {
-		player.rotateY(1);
-
-	}
-
-	if (y > preY) {
-		player.moveY(-0.1);
-	}
-	else if (y < preY) {
-		player.moveY(0.1);
-	}
-
-	if (x == 0 || x == 1919 || y == 0 || y == 1079) {
-		glutWarpPointer(1919 / 2, 1079 / 2);
-		preX = 1919 / 2;
-		preY = 1079 / 2;
-	}
-	else {
-		preX = x;
-		preY = y;
-	}
-}
 
 
 
@@ -1236,7 +1079,7 @@ void sunlight(float intensity) {
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 	GLfloat light_position[] = { 0.0, 0.0, 5.0, 1.0 };
-	GLfloat sunlight_color[] = { 8.0,8.0, 8.0, 1.0 }; 
+	GLfloat sunlight_color[] = { 8.0,8.0, 8.0, 1.0 };
 
 	// Adjust the intensity by scaling the diffuse color
 	for (int i = 0; i < 3; ++i) {
@@ -1432,7 +1275,7 @@ void myDisplay(void)
 void setupCamera() {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(60, 640 / 480, 0.001, 100);
+	gluPerspective(90, WIDTH / HEIGHT, 0.001, 1000);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	player.camera.look();
@@ -1447,15 +1290,16 @@ void main(int argc, char** argv)
 	glutCreateWindow(title);
 	//glutFullScreen();
 	glutSetCursor(GLUT_CURSOR_NONE);
-	glutPassiveMotionFunc(mouseMove);
+
 	LoadAssets();
 	glutDisplayFunc(myDisplay);
 	glutIdleFunc(updatee);
 	glutTimerFunc(10, playerUpdate, 0);
 	glutTimerFunc(10, refresh, 0);
 	glutKeyboardFunc(Keyboard);
-	glutKeyboardUpFunc(keyUp);
-	glutSpecialFunc(Special);
+
+	glutMouseFunc(Mouse);
+
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_NORMALIZE);
 	glEnable(GL_COLOR_MATERIAL);
