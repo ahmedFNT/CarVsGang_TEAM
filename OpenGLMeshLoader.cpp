@@ -19,6 +19,9 @@
 #include <random>
 #include <vector>
 #include <tuple>
+#include <windows.h>
+
+
 
 #define NOMINMAX
 #include <algorithm>
@@ -36,8 +39,9 @@ void drawPlayer(double x, double y, double z, double rotation);
 void setUpSecondLevel();
 void setUpFirstLevel();
 //================================================================================================//
-int WIDTH = 1920;
-int HEIGHT = 1080;
+int WIDTH = GetSystemMetrics(SM_CXSCREEN);
+int HEIGHT = GetSystemMetrics(SM_CYSCREEN);
+
 bool level1Passed = false;
 bool bulletHitTarget = false;
 bool collectedBullet = false;
@@ -73,6 +77,8 @@ Model_3DS model_power;
 Model_3DS model_target;
 Model_3DS building;
 Model_3DS building2;
+
+Model_3DS car;
 
 
 
@@ -316,12 +322,36 @@ public:
 
 	void updateCamera() {
 		if (isFirstPerson) {
-			camera.Eye = Vector(x, y + 1.5, z);
-			camera.At = Vector(x + cos(DEG2RAD(-r)), y + 1.5, z + sin(DEG2RAD(-r)));
+			
+			float offsetForward = 0.3;
+			float offsetUpward = -1.3; 
+
+			camera.Eye = Vector(
+				x + offsetForward * cos(DEG2RAD(-r)), 
+				y + offsetUpward,                     
+				z + offsetForward * sin(DEG2RAD(-r)) 
+			);
+			camera.At = Vector(
+				x + cos(DEG2RAD(-r)), 
+				y + offsetUpward,     
+				z + sin(DEG2RAD(-r))
+			);
 		}
 		else {
-			camera.Eye = Vector(x - 5 * cos(DEG2RAD(-r)), y + 3, z - 5 * sin(DEG2RAD(-r)));
-			camera.At = Vector(x, y + 1, z);
+			
+			float offsetBackward = -6.0f; 
+			float offsetUpward = 3.0f;     
+
+			camera.Eye = Vector(
+				x + offsetBackward * cos(DEG2RAD(-r)),
+				y + offsetUpward,                   
+				z + offsetBackward * sin(DEG2RAD(-r)) 
+			);
+			camera.At = Vector(
+				x,                  
+				y + 1.5f,            
+				z                  
+			);
 		}
 		camera.Up = Vector(0, 1, 0);
 	}
@@ -353,7 +383,7 @@ public:
 		glPushMatrix();
 		glRotated(-90, 0, 1, 0);
 		glScaled(1, 1, 1);
-		model_1.Draw();
+		car.Draw();
 		glPopMatrix();
 		glEnable(GL_TEXTURE_2D);
 		glPushMatrix();
@@ -676,7 +706,7 @@ void drawBox() {
 
 void LoadAssets()
 {
-	model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
+	//model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
 	building.Load("Models/building111/Small_Building_1.3ds");
@@ -689,6 +719,7 @@ void LoadAssets()
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/bush/Bush2.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
+	car.Load("Models/car/car2.3ds");
 	// Loading texture files	
 	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
@@ -983,6 +1014,8 @@ void setUpSecondLevel() {
 	glScalef(0.05, 0.05, 0.05);
 	model_CJ.Draw();
 	glPopMatrix();
+
+
 
 
 	// Draw house Model
