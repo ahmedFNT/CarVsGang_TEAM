@@ -33,7 +33,40 @@
 using namespace std;
 #define GLUT_KEY_ESCAPE 27
 #define DEG2RAD(a) (a * 0.0174532925)
-//void setupLights();
+
+
+
+void setupLights() {
+	glEnable(GL_LIGHTING);
+
+	// Light source for environment 1
+	glEnable(GL_LIGHT0);
+	GLfloat light0_position[] = { 0.0, 0.0, 0.0, 1.0 }; // Position of light 0
+	GLfloat light0_ambient[] = { 0.6, 0.6, 0.6, 1.0 };
+	GLfloat light0_diffuse[] = { 0.8, 0.8, 0.8, 1.0 };
+	GLfloat light0_specular[] = { 1.0, 1.0, 1.0, 1.0 };
+	glLightfv(GL_LIGHT0, GL_POSITION, light0_position);
+	glLightfv(GL_LIGHT0, GL_AMBIENT, light0_ambient);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, light0_diffuse);
+	glLightfv(GL_LIGHT0, GL_SPECULAR, light0_specular);
+
+	// Light source for environment 2
+	glEnable(GL_LIGHT1);
+	GLfloat light1_position[] = { -10.0, 5.0, -5.0, 1.0 }; // Position of light 1
+	GLfloat light1_ambient[] = { 0.2, 0.2, 0.2, 1.0 };
+	GLfloat light1_diffuse[] = { 0.8, 0.8, 0.8, 1.0 };
+	GLfloat light1_specular[] = { 1.0, 1.0, 1.0, 1.0 };
+	glLightfv(GL_LIGHT1, GL_POSITION, light1_position);
+	glLightfv(GL_LIGHT1, GL_AMBIENT, light1_ambient);
+	glLightfv(GL_LIGHT1, GL_DIFFUSE, light1_diffuse);
+	glLightfv(GL_LIGHT1, GL_SPECULAR, light1_specular);
+}
+
+void init() {
+	// Other initialization code
+	setupLights();
+}
+
 void setupCamera();
 void drawPlayer(double x, double y, double z, double rotation);
 void setUpSecondLevel();
@@ -290,7 +323,7 @@ public:
 			GLdouble newX = x + speed * cos(DEG2RAD(-r));
 			GLdouble newZ = z + speed * sin(DEG2RAD(-r));
 
-			if (newX >= -19 && newX <= 19 && newZ >= -19 && newZ <= 19) {
+			if (newX >= -80 && newX <= 80 && newZ >= -80 && newZ <=80) {
 				x = newX;
 				z = newZ;
 			}
@@ -808,7 +841,10 @@ void RenderGround()
 
 void setUpFirstLevel() {
 	glEnable(GL_TEXTURE_2D);
+	glPushMatrix();
+	glScaled(1, 1, 1);
 	glBindTexture(GL_TEXTURE_2D, tex);
+	glPopMatrix();
 	RenderGround();
 
 	glPushMatrix();
@@ -865,63 +901,93 @@ void setUpSecondLevel() {
 	glBindTexture(GL_TEXTURE_2D, tex);
 	RenderGround();
 
+	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(15, 3.8, -20);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(25, 6.7, 30);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(7, 3.8, -10);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(-30, 6.7, -30);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(20, 3.8, 10);
-	glScalef(3.2, 3.1, 3.2);
-	model_tree1.Draw();
-	glPopMatrix();
-
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(9, 3.8, 6);
-	glScalef(3.2, 3.1, 3.2);
-	model_tree1.Draw();
-	glPopMatrix();
-
-	//left side
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(-15, 3.8, -20);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(-30, 6.7, 21);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-7, 3.8, -10);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(30, 6.7, -30);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-20, 3.8, 10);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(5, 6.7, -30);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(30, 6.7, 0);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
 
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-9, 3.8, 6);
-	glScalef(3.2, 3.1, 3.2);
+	glTranslatef(0, 6.7, 25);
+	glScalef(5, 5, 5);
 	model_tree1.Draw();
 	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-30, 6.7, 0);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(7, 6.7, 8);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-7, 6.7, 8);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(10, 6.7, -8);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-15, 6.7, -16);
+	glScalef(5, 5, 5);
+	model_tree1.Draw();
+	glPopMatrix();
+
+
+
 
 
 	// Draw Bush Model 
@@ -1008,8 +1074,9 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
+	//CJ man!!!
 	glPushMatrix();
-	glTranslatef(3, 0, 10);
+	glTranslatef(0, 0, 0);
 	glRotatef(90, 1, 0, 0);
 	glScalef(0.05, 0.05, 0.05);
 	model_CJ.Draw();
@@ -1021,7 +1088,7 @@ void setUpSecondLevel() {
 	// Draw house Model
 	glPushMatrix();
 
-	glTranslatef(4.6, -0.15, 3);
+	glTranslatef(0, -0.15, 0);
 
 	glScalef(0.025, 0.04, 0.025);
 
@@ -1112,7 +1179,7 @@ void sunlight(float intensity) {
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 	GLfloat light_position[] = { 0.0, 0.0, 5.0, 1.0 };
-	GLfloat sunlight_color[] = { 8.0,8.0, 8.0, 1.0 };
+	GLfloat sunlight_color[] = { 56.0,56.0, 56.0, 56.0 };
 
 	// Adjust the intensity by scaling the diffuse color
 	for (int i = 0; i < 3; ++i) {
@@ -1123,22 +1190,15 @@ void sunlight(float intensity) {
 }
 
 float calculateIntensity(float time) {
-	return 5.0f * std::sin(time * 0.1f);
+	// Calculate intensity as a sine wave, ensuring it's not negative
+	float intensity = std::sin(DEG2RAD(time - 6.0f)) * 5.0f; // Adjust for sunrise at 6 AM
+	if (intensity < 0.0f) {
+		intensity = 0.0f;  // Ensure intensity is never negative
+	}
+	return intensity;
 }
-void moonlight() {
-	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_LIGHTING);
-	glEnable(GL_LIGHT0);
-	GLfloat radius = 10.0;
-	GLfloat angular_speed = 0.1;
-	GLfloat light_x = radius * cos(angular_speed * realtime);
-	GLfloat light_y = radius * sin(angular_speed * realtime);
-	GLfloat light_position[] = { light_x, light_y, 10.0, 1.0 };
-	GLfloat moonlight_color[] = { 0.8, 0.8, 1.0, 1.0 }; // Cool moonlight color
-	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, moonlight_color);
 
-}
+
 void decrementRealtime() {
 	static auto startTime = std::chrono::steady_clock::now();
 
@@ -1219,18 +1279,19 @@ void myDisplay(void)
 		sunlight(intensity);
 	}
 	else {
-		moonlight();
+		float intensity = calculateIntensity(realtime);
+		sunlight(intensity);
 	}
 	setupCamera();
 	glPushMatrix();
 	GLUquadricObj* qobj;
 	qobj = gluNewQuadric();
-	glTranslated(50, 0, 0);
+	glTranslated(0, 0, 0);
 	glRotated(90, 1, 0, 1);
 	glBindTexture(GL_TEXTURE_2D, tex);
 	gluQuadricTexture(qobj, true);
 	gluQuadricNormals(qobj, GL_SMOOTH);
-	gluSphere(qobj, 100, 100, 100);
+	gluSphere(qobj, 500, 500, 500);
 	gluDeleteQuadric(qobj);
 	glPopMatrix();
 
@@ -1332,7 +1393,7 @@ void main(int argc, char** argv)
 	glutKeyboardFunc(Keyboard);
 
 	glutMouseFunc(Mouse);
-
+	init();
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_NORMALIZE);
 	glEnable(GL_COLOR_MATERIAL);
