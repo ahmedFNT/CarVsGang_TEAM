@@ -463,9 +463,6 @@ public:
 
 	}
 
-
-
-
 	int isInWall() {
 		GLdouble radius = 1;
 		GLdouble l; GLdouble w;
@@ -1175,27 +1172,30 @@ bool ending = false;
 
 
 void sunlight(float intensity) {
-	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
-	GLfloat light_position[] = { 0.0, 0.0, 5.0, 1.0 };
-	GLfloat sunlight_color[] = { 56.0,56.0, 56.0, 56.0 };
 
-	// Adjust the intensity by scaling the diffuse color
-	for (int i = 0; i < 3; ++i) {
-		sunlight_color[i] += intensity;
-	}
+	GLfloat light_position[] = { 0.0, 5.0, 0.0, 1.0 };
 	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, sunlight_color);
+
+	GLfloat ambientLight[] = { (1.0 * intensity), (1.0 * intensity), (1.0 * intensity), 1.0f };
+	glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight);
+
+	GLfloat diffuseLight[] = { intensity*2.0, intensity*2.0, intensity*2.0, 1.0f };
+
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
+
+	GLfloat specularLight[] = { 0.5f, 0.5f, 0.5f, 1.0f };
+	glLightfv(GL_LIGHT0, GL_SPECULAR, specularLight);
 }
 
 float calculateIntensity(float time) {
-	// Calculate intensity as a sine wave, ensuring it's not negative
-	float intensity = std::sin(DEG2RAD(time - 6.0f)) * 5.0f; // Adjust for sunrise at 6 AM
-	if (intensity < 0.0f) {
-		intensity = 0.0f;  // Ensure intensity is never negative
-	}
-	return intensity;
+	float cycleTime = fmod(time, 30.0f); // Get the time within the 30-second cycle
+	float mappedTime = 6.0f + cycleTime * 0.4f; // Map to 6 AM to 6 PM
+	float normalizedTime = (mappedTime - 6.0f) / 12.0f; // Normalize to [0, 1]
+
+	float sineIntensity = std::sin(DEG2RAD(normalizedTime * 180.0f));
+	return 0.05f + 0.6f * sineIntensity; // Scale to [0.1, 1.0]
 }
 
 
@@ -1205,6 +1205,13 @@ void decrementRealtime() {
 	// Calculate the elapsed real-time
 	auto endTime = std::chrono::steady_clock::now();
 	auto elapsedSeconds = std::chrono::duration_cast<std::chrono::seconds>(endTime - startTime).count();
+
+	// Wrap time into a 30-second cycle
+	int cycleTime = realtime % 30;
+
+	// Update sunlight intensity based on cycleTime
+	float intensity = calculateIntensity(cycleTime);
+	sunlight(intensity);
 
 	// Decrement real-time based on the elapsed real-time
 	if (realtime != 0)
@@ -1274,14 +1281,14 @@ void myDisplay(void)
 		last++;
 	}
 
-	if (realtime > 60) {
-		float intensity = calculateIntensity(realtime);
-		sunlight(intensity);
-	}
-	else {
-		float intensity = calculateIntensity(realtime);
-		sunlight(intensity);
-	}
+	//if (realtime > 60) {
+	//	float intensity = calculateIntensity(realtime);
+	//	sunlight(intensity);
+	//}
+	//else {
+	//	float intensity = calculateIntensity(realtime);
+	//	sunlight(intensity);
+	//}
 	setupCamera();
 	glPushMatrix();
 	GLUquadricObj* qobj;
