@@ -104,6 +104,8 @@ Model_3DS building2;
 
 Model_3DS car;
 Model_3DS newhouse;
+Model_3DS lamp;
+Model_3DS nitro;
 
 
 //envioment 2
@@ -280,9 +282,10 @@ class Player
 public:
 	GLdouble x, y, z, r;
 	GLdouble speed = 0.0;
+	GLdouble topspeed = 0.7;
 	GLdouble maxSpeed = 0.3; // Increased from 0.2
-	GLdouble acceleration = 0.02; // Increased from 0.01
-	GLdouble deceleration = 0.03; // Increased from 0.02
+	GLdouble acceleration = 0.01; // Increased from 0.01
+	GLdouble deceleration = 0.01; // Increased from 0.02
 	GLdouble turnSpeed = 5.0; // Increased from 2.0
 
 	Camera camera;
@@ -362,13 +365,7 @@ public:
 			z + offsetForward * sin(DEG2RAD(-r)) - offsetSide * cos(DEG2RAD(-r))
 		);
 
-		// Print the player's position and rotation
-		printf("Player position: x = %.2f, y = %.2f, z = %.2f, r = %.2f\n", x, y, z, r);
-
-		// Print the headlight positions
-		printf("Headlight Left: x = %.2f, y = %.2f, z = %.2f\n", headlightLeft.x, headlightLeft.y, headlightLeft.z);
-		printf("Headlight Right: x = %.2f, y = %.2f, z = %.2f\n", headlightRight.x, headlightRight.y, headlightRight.z);
-		// Configure headlights
+	
 		setupHeadlight(GL_LIGHT1, headlightLeft, r);
 		setupHeadlight(GL_LIGHT2, headlightRight, r);
 	}
@@ -606,7 +603,7 @@ public:
 				GLdouble wallZ = wall.second;
 
 
-				if (abs(wallX - x) <= 4 && abs(wallZ - z) <= 4) {
+				if (abs(wallX - x) <= 5 && abs(wallZ - z) <= 5) {
 					GLdouble dirX = (wallX - x);
 					GLdouble dirZ = (wallZ - z);
 
@@ -646,27 +643,25 @@ public:
 	void draw() {
 		if (active) {
 			glPushMatrix();
-			glTranslatef(pos.x, pos.y, pos.z); // Use 'pos' for translation
-			glScalef(0.1f, 0.1f, 0.1f); // Scale as needed
-			glRotatef(rotation, 0, 1, 0); // Adjust rotation if necessary
-			model_power.Draw(); // Assuming this is a valid model
+			glTranslatef(0, 0.9, 0);
+			glScalef(0.25f, 0.9f, 0.25f);
+			glRotatef(rotation, 0, 1, 0);
+			nitro.Draw(); // Assuming this is a valid model
 			glPopMatrix();
 		}
 	}
 	bool collect() {
-		if (active && getDistanceFromCenter(player.x, player.y, player.z, pos) < square(0.5)) {
+		if (active && getDistanceFromCenter(player.x, player.y, player.z, pos) < square(2)) {
 			active = false;     // Mark it as collected
 			return true;       // Indicates that it was collected
 		}
 		return false; // Not collected
 	}
 };
-PowerUp powerUp(Vector(11.5778, 2.35, -10.1411)); // Match with the drawn position
+PowerUp powerUp(Vector(0, 0.9, 0)); // Match with the drawn position
 float originalSpeed = player.speed; // Store original speed
 bool speedBoostActive = false; // Flag for speed boost
 std::chrono::steady_clock::time_point speedBoostStartTime;
-
-
 
 
 
@@ -765,6 +760,8 @@ void LoadAssets()
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
 	building.Load("Models/building111/Small_Building_1.3ds");
+	lamp.Load("Models/lamp/lamp.3ds");
+	nitro.Load("Models/nitro/untitle55d.3ds");
 
 
 
@@ -794,9 +791,9 @@ void updatee() {
 	else
 		scaleTarget += 0.001;
 	if (powerUp.collect()) {
-		cout << "Power-up collected!\n"; // Debug message
+		std::string winStr = "powerup collected ";
 		originalSpeed = player.speed; // Store original speed
-		player.speed *= 2; // Double the speed
+		player.speed =player.topspeed; // Double the speed
 		speedBoostActive = true; // Activate the speed boost
 		speedBoostStartTime = std::chrono::steady_clock::now(); // Start timer
 	}
@@ -870,42 +867,145 @@ void setUpFirstLevel() {
 	glPopMatrix();
 	RenderGround();
 
-	glPushMatrix();
-	glTranslatef(2, 0, -12);
-	glScalef(2.0f, 5.0f, 2.0f);
+	/*glPushMatrix();
+	glTranslatef(0, 0.9, 0);
+	glScalef(0.25f, 0.9f, 0.25f);
 	glRotatef(rotation, 0, 1, 0);
-	drawBox();
+	nitro.Draw();
+	glPopMatrix();*/
+
+
+	powerUp.draw();
+
+
+
+
+	glPushMatrix();
+	glTranslatef(7, -1, -12);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(7, -1, -6);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(7, -1, 0);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(7, -1, 6);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(7, -1, 12);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(7, -1, 18);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
 	glPopMatrix();
 	glPushMatrix();
-	glTranslatef(-8, 0, -8);
-	glScalef(2.0f, 5.0f, 2.0f);
+	glTranslatef(7, -1, 24);
+	glScalef(0.2f, 0.5f, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
-	drawBox();
+	lamp.Draw();
 	glPopMatrix();
 	glPushMatrix();
-	glTranslatef(2, 0, -7);
-	glScalef(2.0f, 5.0f, 2.0f);
+	glTranslatef(7, -1, 30);
+	glScalef(0.2f, 0.5f, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
-	drawBox();
+	lamp.Draw();
 	glPopMatrix();
+
+
+
 	glPushMatrix();
-	glTranslatef(-8, 0, -3);
-	glScalef(2.0f, 5.0f, 2.0f);
+	glTranslatef(-15, -1, -12);
+	glScalef(0.2f, 0.5f, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
-	drawBox();
+	lamp.Draw();
 	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-15, -1, -6);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 0);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 6);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 12);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 18);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 24);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-15, -1, 30);
+	glScalef(0.2f, 0.5f, 0.2f);
+	glRotatef(rotation, 0, 1, 0);
+	lamp.Draw();
+	glPopMatrix();
+
+
+	
+	
 	glPushMatrix();
 	glTranslatef(2, 0, 0);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(-8, 0, 3);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
+	
 
 
 
