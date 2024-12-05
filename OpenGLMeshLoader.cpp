@@ -50,16 +50,7 @@ void setupLights() {
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, light0_diffuse);
 	glLightfv(GL_LIGHT0, GL_SPECULAR, light0_specular);
 
-	// Light source for environment 2
-	glEnable(GL_LIGHT1);
-	GLfloat light1_position[] = { -10.0, 5.0, -5.0, 1.0 }; // Position of light 1
-	GLfloat light1_ambient[] = { 0.2, 0.2, 0.2, 1.0 };
-	GLfloat light1_diffuse[] = { 0.8, 0.8, 0.8, 1.0 };
-	GLfloat light1_specular[] = { 1.0, 1.0, 1.0, 1.0 };
-	glLightfv(GL_LIGHT1, GL_POSITION, light1_position);
-	glLightfv(GL_LIGHT1, GL_AMBIENT, light1_ambient);
-	glLightfv(GL_LIGHT1, GL_DIFFUSE, light1_diffuse);
-	glLightfv(GL_LIGHT1, GL_SPECULAR, light1_specular);
+	
 }
 
 void init() {
@@ -308,8 +299,13 @@ public:
 	}
 	bool isCollidingWithHouse() {
 		// Define the house boundaries (adjust as needed based on your house model)
+<<<<<<< HEAD
 		GLdouble houseMinX = -13, houseMaxX = 3; // Example X boundaries of the house   X os the front and back og houise
 		GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house   Z is the left and right of the house that has doors
+=======
+		GLdouble houseMinX = -12.5, houseMaxX = 2.9; // Example X boundaries of the house   X os the front and back og houise 
+		GLdouble houseMinZ = -11.8, houseMaxZ = 0.8; // Example Z boundaries of the house   Z is the left and right of the house that has doors
+>>>>>>> 2a850b4fbdf5ca8a6e7124f9d9704f7598cbe09e
 
 		// Check if player's position is within the house boundaries
 		if (x >= houseMinX && x <= houseMaxX && z >= houseMinZ && z <= houseMaxZ) {
@@ -331,13 +327,14 @@ public:
 
 
 	void update() {
+
 		GLdouble dir = isInWall();
 
 		if (isCollidingWithHouse() && level == 2) {
 			handleHouseCollision();
 		}
 		else if (dir != 0) {
-			handleCollision(dir);
+			//handleCollision(dir);
 		}
 		else {
 			GLdouble newX = x + speed * cos(DEG2RAD(-r));
@@ -629,79 +626,18 @@ public:
 
 
 		}
-		if (level == 2) {
-			l = 2.5;
-			w = 2.5;
-			if (abs(0 - x) <= radius + 2 / 2.0 && abs(0 - z) <= radius + 2 / 2.0) {
-				GLdouble dirX = (0 - x);
-				GLdouble dirZ = (0 - z);
-				if (0 + 2 / 2.0 > x && x > 0 - 2 / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (0 + 2 / 2.0 > z && z > 0 - 2 / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-			if (abs(8 - x) <= radius + l / 2.0 && abs(5 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (8 - x);
-				GLdouble dirZ = (5 - z);
-				if (8 + l / 2.0 > x && x > 8 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (5 + w / 2.0 > z && z > 5 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
+		
 
-			if (abs(3 - x) <= radius + l / 2.0 && abs(-4 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (3 - x);
-				GLdouble dirZ = (-4 - z);
-				if (3 + l / 2.0 > x && x > 3 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-4 + w / 2.0 > z && z > -4 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
 
-			if (abs(-10 - x) <= radius + l / 2.0 && abs(-10 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (-10 - x);
-				GLdouble dirZ = (-10 - z);
-				if (-10 + l / 2.0 > x && x > -10 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-10 + w / 2.0 > z && z > -10 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-		}
+
 		return 0;
 	}
 
 };
 
 
-Player player = Player(-3, 2.35, -20, -90);
+
+Player player = Player(15, 2.35, 15, -90);
 
 
 class PowerUp {
@@ -1835,6 +1771,10 @@ void sunlight(float intensity) {
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 
+
+
+
+
 	GLfloat light_position[] = { 0.0, 5.0, 0.0, 1.0 };
 	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
 
@@ -2010,7 +1950,7 @@ void myDisplay(void)
 			message.push_back('0' + realtime / 100);
 			message.push_back('0' + (realtime % 100) / 10);
 			message.push_back('0' + realtime % 10);
-		}
+		}////
 
 		addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
 		glEnable(GL_TEXTURE_2D);
@@ -2018,7 +1958,7 @@ void myDisplay(void)
 		printf("" + win);
 		glFlush();
 	}
-}
+}///
 
 
 void setupCamera() {
