@@ -1,8 +1,8 @@
 #include "TextureBuilder.h"
 #include "Model_3DS.h"
 #include "GLTexture.h"
+#include <algorithm>
 #include <glut.h>
-#include <glew.h>
 #include <math.h>
 #include <iostream>
 #include <string>
@@ -19,62 +19,20 @@
 #include <random>
 #include <vector>
 #include <tuple>
-#include <windows.h>
-
-
-
-#define NOMINMAX
-#include <algorithm>
-
-
 
 
 
 using namespace std;
 #define GLUT_KEY_ESCAPE 27
 #define DEG2RAD(a) (a * 0.0174532925)
-
-
-
-void setupLights() {
-	glEnable(GL_LIGHTING);
-
-	// Light source for environment 1
-	glEnable(GL_LIGHT0);
-	GLfloat light0_position[] = { 0.0, 0.0, 0.0, 1.0 }; // Position of light 0
-	GLfloat light0_ambient[] = { 0.6, 0.6, 0.6, 1.0 };
-	GLfloat light0_diffuse[] = { 0.8, 0.8, 0.8, 1.0 };
-	GLfloat light0_specular[] = { 1.0, 1.0, 1.0, 1.0 };
-	glLightfv(GL_LIGHT0, GL_POSITION, light0_position);
-	glLightfv(GL_LIGHT0, GL_AMBIENT, light0_ambient);
-	glLightfv(GL_LIGHT0, GL_DIFFUSE, light0_diffuse);
-	glLightfv(GL_LIGHT0, GL_SPECULAR, light0_specular);
-
-	// Light source for environment 2
-	glEnable(GL_LIGHT1);
-	GLfloat light1_position[] = { -10.0, 5.0, -5.0, 1.0 }; // Position of light 1
-	GLfloat light1_ambient[] = { 0.2, 0.2, 0.2, 1.0 };
-	GLfloat light1_diffuse[] = { 0.8, 0.8, 0.8, 1.0 };
-	GLfloat light1_specular[] = { 1.0, 1.0, 1.0, 1.0 };
-	glLightfv(GL_LIGHT1, GL_POSITION, light1_position);
-	glLightfv(GL_LIGHT1, GL_AMBIENT, light1_ambient);
-	glLightfv(GL_LIGHT1, GL_DIFFUSE, light1_diffuse);
-	glLightfv(GL_LIGHT1, GL_SPECULAR, light1_specular);
-}
-
-void init() {
-	// Other initialization code
-	setupLights();
-}
-
+//void setupLights();
 void setupCamera();
 void drawPlayer(double x, double y, double z, double rotation);
 void setUpSecondLevel();
 void setUpFirstLevel();
 //================================================================================================//
-int WIDTH = GetSystemMetrics(SM_CXSCREEN);
-int HEIGHT = GetSystemMetrics(SM_CYSCREEN);
-
+int WIDTH = 1200;
+int HEIGHT = 800;
 bool level1Passed = false;
 bool bulletHitTarget = false;
 bool collectedBullet = false;
@@ -108,11 +66,17 @@ Model_3DS model_1;
 
 Model_3DS model_power;
 Model_3DS model_target;
+Model_3DS moon;
 Model_3DS building;
 Model_3DS building2;
+Model_3DS model_2;
+Model_3DS model_3;
+Model_3DS model_4;
 
-Model_3DS car;
-Model_3DS newhouse;
+Model_3DS model_power;
+Model_3DS model_target;
+
+
 
 
 //envioment 2
@@ -126,8 +90,7 @@ GLTexture tex_ground;
 GLTexture leve12Ground;
 GLTexture tex_box;
 GLTexture tex_icecube;
-GLTexture doorTex2;
-GLTexture tex_bush;
+
 int numtargets = 0;
 
 //================================================================================================//
@@ -283,128 +246,60 @@ std::chrono::steady_clock::time_point ringStartTime;
 
 
 
+
+
+
+
+
+
+
 class Player
 {
 public:
 	GLdouble x, y, z, r;
-	GLdouble speed = 0.0;
-	GLdouble maxSpeed = 0.3; // Increased from 0.2
-	GLdouble acceleration = 0.02; // Increased from 0.01
-	GLdouble deceleration = 0.03; // Increased from 0.02
-	GLdouble turnSpeed = 5.0; // Increased from 2.0
-
+	GLdouble speed = 0.2;
 	Camera camera;
-	bool isFirstPerson = true;
-
+	bool left = false, right = false, front = false, back = false, isFirstPerson = true;
 	Player(GLdouble _x, GLdouble _y, GLdouble _z, GLdouble _r) {
-		x = _x;
-		y = _y;
-		z = _z;
+		x = _x; 
+		y = _y; 
+		z = _z;	
 		r = _r;
 	}
 
-	void update() {
-		GLdouble dir = isInWall();
-		if (dir != 0) {
-			handleCollision(dir);
-		}
-		else {
-			// Change back to positive speed for forward movement
-			GLdouble newX = x + speed * cos(DEG2RAD(-r));
-			GLdouble newZ = z + speed * sin(DEG2RAD(-r));
-
-			if (newX >= -80 && newX <= 80 && newZ >= -80 && newZ <=80) {
-				x = newX;
-				z = newZ;
-			}
-			else {
-				speed = 0;
-			}
-		}
-		updateCamera();
-	}
-
-	void accelerate() {
-		speed = (std::min)(speed + acceleration, maxSpeed);
-	}
-
-	void decelerate() {
-		speed = (std::max)(speed - deceleration, -maxSpeed / 2);
-	}
-
-	void brake() {
-		speed = 0;
-	}
-
-	void turn(double angle) {
-		if (std::abs(speed) > 0.0) {
-			r -= angle * turnSpeed * (speed / maxSpeed);
-			r = fmod(r, 360.0);
-		}
-	}
-
-	void updateCamera() {
+	void rotateY(double m) {
 		if (isFirstPerson) {
+			camera.Eye.x = x - .3 * cos(DEG2RAD(-r));
+			camera.Eye.z = z - .3 * sin(DEG2RAD(-r));
+			camera.Eye.y = 3;
+			camera.At.x = x - 8 * cos(DEG2RAD(-r));
+			camera.At.z = z - 8 * sin(DEG2RAD(-r));
 
-			float offsetForward = 0.3;
-			float offsetUpward = -1.3; 
-
-			camera.Eye = Vector(
-				x + offsetForward * cos(DEG2RAD(-r)), 
-				y + offsetUpward,                     
-				z + offsetForward * sin(DEG2RAD(-r)) 
-			);
-			camera.At = Vector(
-				x + cos(DEG2RAD(-r)), 
-				y + offsetUpward,     
-				z + sin(DEG2RAD(-r))
-			);
 		}
 		else {
-			
-			float offsetBackward = -6.0f; 
-			float offsetUpward = 3.0f;     
-
-			camera.Eye = Vector(
-				x + offsetBackward * cos(DEG2RAD(-r)),
-				y + offsetUpward,                   
-				z + offsetBackward * sin(DEG2RAD(-r)) 
-			);
-			camera.At = Vector(
-				x,                  
-				y + 1.5f,            
-				z                  
-			);
+			camera.Eye.x = x + 5 * cos(DEG2RAD(-r));
+			camera.Eye.z = z + 5 * sin(DEG2RAD(-r));
+			camera.Eye.y = 5;
+			camera.At.x = x - 8 * cos(DEG2RAD(-r));
+			camera.At.z = z - 8 * sin(DEG2RAD(-r));
 		}
-		camera.Up = Vector(0, 1, 0);
-	}
+		r += m;
+		r = (r / 360 - (int)r / 360) * 360;
 
-	void toggleView() {
-		isFirstPerson = !isFirstPerson;
-		updateCamera();
 	}
-
-	void handleCollision(GLdouble dir) {
-		speed = 0;
-		GLdouble adjustment = 0.1;
-		switch (static_cast<int>(dir)) {
-		case 1: x += adjustment; break;
-		case 2: x -= adjustment; break;
-		case 3: z += adjustment; break;
-		case 4: z -= adjustment; break;
-		}
+	void moveY(double m) {
+		camera.moveY(m);
 	}
-
 
 
 	void draw() {
 		glPushMatrix();
 		glTranslated(x, 0, z);
-		glRotated(r + 180, 0, 1, 0);
+		glRotated(r, 0, 1, 0);
 		glPushMatrix();
 		glRotated(-90, 0, 1, 0);
-		glScaled(1, 1, 1);
-		car.Draw();
+		glScaled(1,1,1);
+		model_1.Draw();
 		glPopMatrix();
 		glEnable(GL_TEXTURE_2D);
 		glPushMatrix();
@@ -451,102 +346,216 @@ public:
 
 	}
 
+	void firstPerson() {
+		isFirstPerson = true;
+		camera.Up.x = 0;
+		camera.Up.y = 1;
+		camera.Up.z = 0;
+		camera.Eye.x = x - .3 * cos(DEG2RAD(-r));
+		camera.Eye.z = z - .3 * sin(DEG2RAD(-r));
+		camera.Eye.y = 3;
+		camera.At.x = x - 8 * cos(DEG2RAD(-r));
+		camera.At.z = z - 8 * sin(DEG2RAD(-r));
+	}
+
+	void thirdPerson() {
+
+		isFirstPerson = false;
+		camera.Up.x = 0;
+		camera.Up.y = 1;
+		camera.Up.z = 0;
+		camera.Eye.x = x + 5 * cos(DEG2RAD(-r));
+		camera.Eye.z = z + 5 * sin(DEG2RAD(-r));
+		camera.Eye.y = 5;
+		camera.At.x = x - 8 * cos(DEG2RAD(-r));
+		camera.At.z = z - 8 * sin(DEG2RAD(-r));
+	}
+
+	void update() {
+		GLdouble dir = 0;
+		if (isInWall())
+			dir = isInWall();
+		Vector look = camera.At - camera.Eye;
+		if (left) {
+			if (look.z >= 0 && dir == 2)
+				return;
+			if (look.z < 0 && dir == 1)
+				return;
+			if (look.x >= 0 && dir == 3)
+				return;
+			if (look.x < 0 && dir == 4)
+				return;
+			Vector vec = Vector(0, 0, 0);
+			vec.x = camera.Eye.x;
+			vec.y = camera.Eye.y;
+			vec.z = camera.Eye.z;
+			camera.moveX(speed);
+			vec = camera.Eye - vec;
+			x += vec.x;
+			z += vec.z;
+		}
+		if (right) {
+			if (look.z >= 0 && dir == 1)
+				return;
+			if (look.z < 0 && dir == 2)
+				return;
+			if (look.x >= 0 && dir == 4)
+				return;
+			if (look.x < 0 && dir == 3)
+				return;
+			Vector vec = Vector(0, 0, 0);
+			vec.x = camera.Eye.x;
+			vec.y = camera.Eye.y;
+			vec.z = camera.Eye.z;
+			camera.moveX(-speed);
+			vec = camera.Eye - vec;
+			x += vec.x;
+			z += vec.z;
+		}
+		if (front) {
+			if (look.x >= 0 && dir == 2)
+				return;
+			if (look.x < 0 && dir == 1)
+				return;
+			if (look.z >= 0 && dir == 4)
+				return;
+			if (look.z < 0 && dir == 3)
+				return;
+			//z -= speed;
+			Vector vec = Vector(0, 0, 0);
+			vec.x = camera.Eye.x;
+			vec.y = camera.Eye.y;
+			vec.z = camera.Eye.z;
+			camera.moveZ(speed);
+			vec = camera.Eye - vec;
+			x += vec.x;
+			z += vec.z;
+
+		}
+		if (back) {
+			if (look.x >= 0 && dir == 1)
+				return;
+			if (look.x < 0 && dir == 2)
+				return;
+			if (look.z >= 0 && dir == 3)
+				return;
+			if (look.z < 0 && dir == 4)
+				return;
+			//z += speed;
+			Vector vec = Vector(0, 0, 0);
+			vec.x = camera.Eye.x;
+			vec.y = camera.Eye.y;
+			vec.z = camera.Eye.z;
+			camera.moveZ(-speed);
+			vec = camera.Eye - vec;
+			x += vec.x;
+			z += vec.z;
+		}
+
+		if (x > 19) {
+			x = 19;
+			if (isFirstPerson) firstPerson();
+			else thirdPerson();
+
+		}
+
+		if (z > 19) {
+			z = 19;
+			if (isFirstPerson) firstPerson();
+			else thirdPerson();
+
+		}
+
+		if (x < -19 && !level1Passed) {
+			x = -19;
+			if (isFirstPerson) firstPerson();
+			else thirdPerson();
+
+		}
+
+		if (z < -19) {
+			z = -19;
+			if (isFirstPerson) firstPerson();
+			else thirdPerson();
+
+		}
+		if (level1Passed) {
+
+		}
+
+	}
 
 
 
 	int isInWall() {
 		GLdouble radius = 1;
 		GLdouble l; GLdouble w;
-
 		if (level == 1) {
-			std::vector<std::pair<GLdouble, GLdouble>> walls = {
 
-		   {-36, -12},
-		   {-36, -9},
-		   {-36, -6},
-		   {-36, -3},
-		   {-36, 0},
-		   {-36, 3},
-		   {-36, 6},
-		   {-36, 9},
-		   {-36, 12},
-		   {-36, 15},
-		   {-36, 18},
-		   {-36, 21},
-		   {-36, 24},
-		   {-36, 27},
-		   {-36, 28},
-		   {-36, 31},
-		   {-36, 34},
-		   {-36, 37},
-
-
-
-		   {-18, -12},
-		   {-18, -9},
-		   {-18, -6},
-		   {-18, -3},
-		   {-18, 0},
-		   {-18, 3},
-		   {-18, 6},
-		   {-18, 9},
-		   {-18, 12},
-		   {-18, 15},
-		   {-18, 18},
-		   {-18, 21},
-		   {-18, 24},
-		   {-18, 27},
-		   {-18, 28},
-		   {-18, 31},
-		   {-18, 34},
-		   {-18, 37},
-
-
-
-
-		   {10, -12},
-		   {10, -9},
-		   {10, -6},
-		   {10, -3},
-		   {10, 0},
-		   {10, 3},
-		   {10, 6},
-		   {10, 9},
-		   {10, 12},
-		   {10, 15},
-		   {10, 18},
-		   {10, 21},
-		   {10, 24},
-		   {10, 27},
-		   {10, 28},
-		   {10, 31},
-		   {10, 34},
-		   {10, 37}
-			};
-
-
-			for (const auto& wall : walls) {
-				GLdouble wallX = wall.first;
-				GLdouble wallZ = wall.second;
-
-
-				if (abs(wallX - x) <= 5 && abs(wallZ - z) <= 5) {
-					GLdouble dirX = (wallX - x);
-					GLdouble dirZ = (wallZ - z);
-
-
-					if (wallX + 2 / 2.0 > x && x > wallX - 0.5 / 2.0) {
-						return (dirZ >= 0) ? 4 : 3;
-					}
-
-					if (wallZ + 0.5 / 2.0 > z && z > wallZ - 0.5 / 2.0) {
-						return (dirX >= 0) ? 2 : 1;
-					}
+			if (abs(0 - x) <= radius + 2 / 2.0 && abs(0 - z) <= radius + 0.5 / 2.0) {
+				GLdouble dirX = (0 - x);
+				GLdouble dirZ = (0 - z);
+				if (0 + 2 / 2.0 > x && x > 0 - 0.5 / 2.0) {
+					if (dirZ >= 0)
+						return 4;
+					return 3;
+				}
+				if (0 + 0.5 / 2.0 > z && z > 0 - 0.5 / 2.0)
+				{
+					if (dirX >= 0)
+						return 2;
+					return 1;
+				}
+			}
+			l = 2;// x
+			w = 2;// z
+			if (abs(8 - x) <= radius + l / 2.0 && abs(5 - z) <= radius + w / 2.0) {
+				GLdouble dirX = (8 - x);
+				GLdouble dirZ = (5 - z);
+				if (8 + l / 2.0 > x && x > 8 - l / 2.0) {
+					if (dirZ >= 0)
+						return 4;
+					return 3;
+				}
+				if (5 + w / 2.0 > z && z > 5 - w / 2.0)
+				{
+					if (dirX >= 0)
+						return 2;
+					return 1;
 				}
 			}
 
+			if (abs(3 - x) <= radius + l / 2.0 && abs(-4 - z) <= radius + w / 2.0) {
+				GLdouble dirX = (3 - x);
+				GLdouble dirZ = (-4 - z);
+				if (3 + l / 2.0 > x && x > 3 - l / 2.0) {
+					if (dirZ >= 0)
+						return 4;
+					return 3;
+				}
+				if (-4 + w / 2.0 > z && z > -4 - w / 2.0)
+				{
+					if (dirX >= 0)
+						return 2;
+					return 1;
+				}
+			}
 
-
+			if (abs(-10 - x) <= radius + l / 2.0 && abs(-10 - z) <= radius + w / 2.0) {
+				GLdouble dirX = (-10 - x);
+				GLdouble dirZ = (-10 - z);
+				if (-10 + l / 2.0 > x && x > -10 - l / 2.0) {
+					if (dirZ >= 0)
+						return 4;
+					return 3;
+				}
+				if (-10 + w / 2.0 > z && z > -10 - w / 2.0)
+				{
+					if (dirX >= 0)
+						return 2;
+					return 1;
+				}
+			}
 		}
 		if (level == 2) {
 			l = 2.5;
@@ -620,11 +629,12 @@ public:
 		return 0;
 	}
 
+
 };
 
 
 
-Player player = Player(-3, 2.35, -20, -90);
+Player player = Player(18, 2.35, 0, 0);
 
 
 class PowerUp {
@@ -673,7 +683,7 @@ public:
 		}
 
 		glPushMatrix();
-		glTranslated(pos.x, 1, pos.z);
+		glTranslated(pos.x, pos.y, pos.z);
 		glRotated(180, 0, 1, 0);
 		glScaled(1, 1, 1);
 		model_target.Draw();
@@ -694,10 +704,10 @@ public:
 
 
 targett target1 = targett(Vector(10, 2, -15), 0),
-target2 = targett(Vector(10, 2, 15), 0),
-target3 = targett(Vector(10, 2, 11), 0),
-target4 = targett(Vector(10, 2, -11), 0),
-target5 = targett(Vector(10, 2, 7), 0);
+		target2 = targett(Vector(10, 2, 15), 0),
+		target3 = targett(Vector(10, 2, 11), 0),
+		target4 = targett(Vector(10, 2, -11), 0),
+		target5 = targett(Vector(10, 2, 7), 0);
 
 
 
@@ -741,7 +751,7 @@ void drawBox() {
 	glTexCoord2f(0.0f, 0.0f); glVertex3f(0.5f, -0.5f, -0.5f);
 	glTexCoord2f(1.0f, 0.0f); glVertex3f(0.5f, -0.5f, 0.5f);
 	glEnd();
-	glDisable(GL_TEXTURE_2D);
+	glDisable(GL_TEXTURE_2D); 
 };
 
 
@@ -750,33 +760,29 @@ void drawBox() {
 
 void LoadAssets()
 {
-	//model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
+	model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
 	building.Load("Models/building111/Small_Building_1.3ds");
-
-
+	building2.Load("Models/3DS-02/Building-02.3ds");
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
-	//model_tree.Load("Models/tree/Date Palm.3ds");
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
-	model_bush.Load("Models/bush/Bush2.3ds");
+	model_bush.Load("Models/tree/Bush1.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
-	car.Load("Models/car/car2.3ds");
-	// Loading texture files	
-	//tex_bush.Load("Models/bush/bush_text.bmp");
+
+	// Loading texture files
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
-	tex_ground.Load("Textures/sand.bmp");
 	tex_box.Load("Textures/wood.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
 
 
 void updatee() {
-	rotation += 0.001;
+	rotation += 0.001; 
 	printf("nn%d", realtime);
 	if (scaleTarget >= 0.15)
 		scaleTarget -= 0.001;
@@ -804,548 +810,52 @@ void updatee() {
 void RenderGround()
 {
 	glColor3f(0.6, 0.6, 0.6);
-	glEnable(GL_TEXTURE_2D);
+	glEnable(GL_TEXTURE_2D);	
 	if (level == 1) glBindTexture(GL_TEXTURE_2D, tex_ground.texture[0]);
-
-	else {
-
-		glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		/*glEnable(GL_TEXTURE_2D);*/
-	};
-
-
-
-
+	else glBindTexture(GL_TEXTURE_2D, leve12Ground.texture[0]);
 	glPushMatrix();
-
-
 	glBegin(GL_QUADS);
 	glNormal3f(0, 1, 0);
-
-	// Bottom-left corner
-	glTexCoord2f(0, 0);
-	glVertex3f(-200, 0, -200);
-
-	// Bottom-right corner
-	glTexCoord2f(50, 0);
-	glVertex3f(200, 0, -200);
-
-	// Top-right corner
-	glTexCoord2f(50, 50);
-	glVertex3f(200, 0, 200);
-
-	// Top-left corner
-	glTexCoord2f(0, 50);
-	glVertex3f(-200, 0, 200);
-
+	glTexCoord2f(0, 0);	
+	glVertex3f(-20, 0, -20);
+	glTexCoord2f(5, 0);
+	glVertex3f(20, 0, -20);
+	glTexCoord2f(5, 5);
+	glVertex3f(20, 0, 20);
+	glTexCoord2f(0, 5);
+	glVertex3f(-20, 0, 20);
 	glEnd();
 	glPopMatrix();
-
-
-
-	glColor3f(1, 1, 1);
+	glColor3f(1, 1, 1);	
 }
 
 
 void setUpFirstLevel() {
-	glEnable(GL_TEXTURE_2D);
-	glPushMatrix();
-	glScaled(1, 1, 1);
-	glBindTexture(GL_TEXTURE_2D, tex);
-	glPopMatrix();
 	RenderGround();
 
 	glPushMatrix();
-	glTranslatef(2, 0, -12);
+	glTranslatef(8, 0, 5);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(-8, 0, -8);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(2, 0, -7);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(-8, 0, -3);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(2, 0, 0);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
-	glPushMatrix();
-	glTranslatef(-8, 0, 3);
-	glScalef(2.0f, 5.0f, 2.0f);
-	glRotatef(rotation, 0, 1, 0);
-	drawBox();
-	glPopMatrix();
-	
-
-
-
 
 	glPushMatrix();
-	glTranslatef(10, 2, 10);
-	glScalef(0.2f, 0.5, 0.2f);
-	glRotatef(rotation, 0, 1, 0);
-	model_power.Draw();
-	glPopMatrix();
-
-
-
-
-	//right
-	glPushMatrix();
-	glTranslatef(-36, 0, -12);
+	glTranslatef(-18, 0, 5);
 	glScalef(1, 2.5f, 1.0f);
 	glRotatef(90, 0, 1, 0);
 	building.Draw();
 	glPopMatrix();
 
-
-
 	glPushMatrix();
-	glTranslatef(-36, 0, -9);
-	glScalef(1, 2.5f, 1.0f);
+	glTranslatef(-18, 0, -5);
+	glScalef(0.1, 0.2f, 0.1f);
 	glRotatef(90, 0, 1, 0);
-	building.Draw();
+	building2.Draw();
 	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, -6);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, -3);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 0);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 3);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 6);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 9);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 12);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 15);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 18);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 21);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 24);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 27);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 28);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 31);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 34);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-36, 0, 37);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	//middle
-	glPushMatrix();
-	glTranslatef(-18, 0, -12);
-	glScalef(1, 2.5f, 1.0f);
-	
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, -9);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, -6);
-	glScalef(1, 2.5f, 1.0f);
-
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, -3);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 0);
-	glScalef(1, 2.5f, 1.0f);
-	
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 3);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 6);
-	glScalef(1, 2.5f, 1.0f);
-	
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 9);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 12);
-	glScalef(1, 2.5f, 1.0f);
-
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 15);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 18);
-	glScalef(1, 2.5f, 1.0f);
-
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0,21);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 24);
-	glScalef(1, 2.5f, 1.0f);
-	
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 27);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 28);
-	glScalef(1, 2.5f, 1.0f);
-	
-	building.Draw();
-	glPopMatrix();
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 31);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 34);
-	glScalef(1, 2.5f, 1.0f);
-
-	building.Draw();
-	glPopMatrix();
-
-
-
-	glPushMatrix();
-	glTranslatef(-18, 0, 37);
-	glScalef(1, 2.5f, 1.0f);
-	glRotatef(90, 0, 1, 0);
-	building.Draw();
-	glPopMatrix();
-
-
-
-
-
-
-	////left buildings
-	glPushMatrix();
-	glTranslatef(10, 0, -12);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, -9);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, -6);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, -3);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 0);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 3);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 6);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 9);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 12);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 15);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 18);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 21);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 24);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 27);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 28);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 31);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 34);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-	glPushMatrix();
-	glTranslatef(10, 0, 37);
-	glScalef(1, 2.5f, 1.0f);
-	building.Draw();
-	glPopMatrix();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 	powerUp.draw();
-
-
 
 	target1.draw();
 	target1.pickUp();
@@ -1358,8 +868,6 @@ void setUpFirstLevel() {
 	target5.draw();
 	target5.pickUp();
 	gameReady = true;
-
-	glDisable(GL_TEXTURE_2D);
 }
 
 void refresh(int) { // 100 frames per second
@@ -1369,222 +877,163 @@ void refresh(int) { // 100 frames per second
 
 
 void setUpSecondLevel() {
-	glEnable(GL_TEXTURE_2D);
-	glBindTexture(GL_TEXTURE_2D, tex);
+	
 	RenderGround();
 
-	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(25, 6.7, 30);
-	glScalef(5, 5, 5);
+	glTranslatef(15, 3.8, -20);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-30, 6.7, -30);
-	glScalef(5, 5, 5);
+	glTranslatef(7, 3.8, -10);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-30, 6.7, 21);
-	glScalef(5, 5, 5);
-	model_tree1.Draw();
-	glPopMatrix();
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(30, 6.7, -30);
-	glScalef(5, 5, 5);
-	model_tree1.Draw();
-	glPopMatrix();
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(5, 6.7, -30);
-	glScalef(5, 5, 5);
-	model_tree1.Draw();
-	glPopMatrix();
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(30, 6.7, 0);
-	glScalef(5, 5, 5);
+	glTranslatef(20, 3.8, 10);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
 
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(0, 6.7, 25);
-	glScalef(5, 5, 5);
+	glTranslatef(9, 3.8, 6);
+	glScalef(3.2, 3.1, 3.2);
+	model_tree1.Draw();
+	glPopMatrix();
+
+	//left side
+	// Draw Tree Model
+	glPushMatrix();
+	glTranslatef(-15, 3.8, -20);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-30, 6.7, 0);
-	glScalef(5, 5, 5);
+	glTranslatef(-7, 3.8, -10);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(7, 6.7, 8);
-	glScalef(5, 5, 5);
+	glTranslatef(-20, 3.8, 10);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
+
 
 	// Draw Tree Model
 	glPushMatrix();
-	glTranslatef(-7, 6.7, 8);
-	glScalef(5, 5, 5);
+	glTranslatef(-9, 3.8, 6);
+	glScalef(3.2, 3.1, 3.2);
 	model_tree1.Draw();
 	glPopMatrix();
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(10, 6.7, -8);
-	glScalef(5, 5, 5);
-	model_tree1.Draw();
-	glPopMatrix();
-
-	// Draw Tree Model
-	glPushMatrix();
-	glTranslatef(-15, 6.7, -16);
-	glScalef(5, 5, 5);
-	model_tree1.Draw();
-	glPopMatrix();
-
-
-
 
 
 	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(8.6, 0.3, 13);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -11);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -11);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(4.6, 0.3, 23);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-4.6, 0.3, 21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-24.6, 0.3, 21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-2.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	// Draw Bush Model 
 	glPushMatrix();
 	glTranslatef(-12.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
 	glPopMatrix();
 
 
-	//CJ man!!!
 	glPushMatrix();
-	glTranslatef(0, 0, 0);
+	glTranslatef(3, 0, 10);
 	glRotatef(90, 1, 0, 0);
 	glScalef(0.05, 0.05, 0.05);
 	model_CJ.Draw();
 	glPopMatrix();
 
 
-
-
 	// Draw house Model
 	glPushMatrix();
-
-	glTranslatef(0, -0.15, 0);
-
-	glScalef(0.025, 0.04, 0.025);
-
-
+	glTranslatef(4.6, -0.04, 3);
+	glScalef(0.025, 0.025, 0.025);
 	glRotatef(0.f, 1, 0, 0);
 	model_house.Draw();
 	glPopMatrix();
 	gameReady = true;
-
-	glDisable(GL_TEXTURE_2D);
 }
 
 
 
-void Mouse(int button, int state, int x, int y) {
-	if (state == GLUT_DOWN) {
-		switch (button) {
-		case GLUT_LEFT_BUTTON:
-		case GLUT_RIGHT_BUTTON:
-			player.toggleView();
-			break;
-		}
-	}
-}
+
 
 
 void Keyboard(unsigned char key, int x, int y) {
@@ -1592,19 +1041,26 @@ void Keyboard(unsigned char key, int x, int y) {
 	Vector gunVector = Vector(player.x - 0.5 * sin(DEG2RAD(player.r)), 2, player.z - .5 * cos(DEG2RAD(player.r)));
 	switch (key) {
 	case 'w':
-		player.accelerate();
+		player.front = true;
+		//player.camera.moveY(d);
 		break;
 	case 's':
-		player.decelerate();
+		player.back = true;
+		//player.camera.moveY(-d);
 		break;
 	case 'a':
-		player.turn(-1);
+		player.left = true;
+		//player.camera.moveX(d);
 		break;
 	case 'd':
-		player.turn(1);
+		player.right = true;
+		//player.camera.moveX(-d);
 		break;
-	case 'm':
-		player.brake();
+	case 'z':
+		player.firstPerson();
+		break;
+	case 'x':
+		player.thirdPerson();
 		break;
 	case 'i':
 		player.camera.Eye.y += .1;
@@ -1636,9 +1092,91 @@ void Keyboard(unsigned char key, int x, int y) {
 
 }
 
+void keyUp(unsigned char key, int x, int y) {
+
+	switch (key) {
+	case 'w':
+		player.front = false;
+		//player.camera.moveY(d);s
+		break;
+	case 's':
+		player.back = false;
+		//player.camera.moveY(-d);
+		break;
+	case 'a':
+		player.left = false;
+		//player.camera.moveX(d);
+		break;
+	case 'd':
+		player.right = false;
+		//player.camera.moveX(-d);
+		break;
+	case 'q':
+		//player.camera.moveZ(d);
+		break;
+	case 'e':
+		break;
+	case '1':
+		//player.firstPerson();
+		break;
+	case GLUT_KEY_ESCAPE:
+		exit(EXIT_SUCCESS);
+	}
+}
+
+
+void Special(int key, int x, int y) {
+	float a = 2.0;
+	switch (key) {
+	case GLUT_KEY_UP:
+		player.front = true;
+		break;
+	case GLUT_KEY_DOWN:
+		player.back = true;
+		break;
+	case GLUT_KEY_LEFT:
+		player.left = true;
+		break;
+	case GLUT_KEY_RIGHT:
+		player.right = true;
+		break;
+	}
+}
 
 
 
+void mouseMove(int x, int y) {
+
+	if (!gameReady)
+	{
+		return;
+	}
+	if (x > preX) {
+		player.rotateY(-1);
+
+	}
+	else if (x < preX) {
+		player.rotateY(1);
+
+	}
+
+	if (y > preY) {
+		player.moveY(-0.1);
+	}
+	else if (y < preY) {
+		player.moveY(0.1);
+	}
+
+	if (x == 0 || x == 1919 || y == 0 || y == 1079) {
+		glutWarpPointer(1919 / 2, 1079 / 2);
+		preX = 1919 / 2;
+		preY = 1079 / 2;
+	}
+	else {
+		preX = x;
+		preY = y;
+	}
+}
 
 
 
@@ -1651,7 +1189,7 @@ void sunlight(float intensity) {
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 	GLfloat light_position[] = { 0.0, 0.0, 5.0, 1.0 };
-	GLfloat sunlight_color[] = { 56.0,56.0, 56.0, 56.0 };
+	GLfloat sunlight_color[] = { 8.0,8.0, 8.0, 1.0 }; 
 
 	// Adjust the intensity by scaling the diffuse color
 	for (int i = 0; i < 3; ++i) {
@@ -1662,15 +1200,22 @@ void sunlight(float intensity) {
 }
 
 float calculateIntensity(float time) {
-	// Calculate intensity as a sine wave, ensuring it's not negative
-	float intensity = std::sin(DEG2RAD(time - 6.0f)) * 5.0f; // Adjust for sunrise at 6 AM
-	if (intensity < 0.0f) {
-		intensity = 0.0f;  // Ensure intensity is never negative
-	}
-	return intensity;
+	return 5.0f * std::sin(time * 0.1f);
 }
+void moonlight() {
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_LIGHTING);
+	glEnable(GL_LIGHT0);
+	GLfloat radius = 10.0;
+	GLfloat angular_speed = 0.1;
+	GLfloat light_x = radius * cos(angular_speed * realtime);
+	GLfloat light_y = radius * sin(angular_speed * realtime);
+	GLfloat light_position[] = { light_x, light_y, 10.0, 1.0 };
+	GLfloat moonlight_color[] = { 0.8, 0.8, 1.0, 1.0 }; // Cool moonlight color
+	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, moonlight_color);
 
-
+}
 void decrementRealtime() {
 	static auto startTime = std::chrono::steady_clock::now();
 
@@ -1740,7 +1285,7 @@ void myDisplay(void)
 		win = true;
 		last++;
 	}
-	if ((realtime == 0) && last == 0) {
+	if ((realtime == 0 ) && last == 0) {
 		lose = true;
 		printf("ZZZZZZZZZZZZZZZZ1");
 		last++;
@@ -1751,19 +1296,18 @@ void myDisplay(void)
 		sunlight(intensity);
 	}
 	else {
-		float intensity = calculateIntensity(realtime);
-		sunlight(intensity);
+		moonlight();
 	}
 	setupCamera();
 	glPushMatrix();
 	GLUquadricObj* qobj;
 	qobj = gluNewQuadric();
-	glTranslated(0, 0, 0);
+	glTranslated(50, 0, 0);
 	glRotated(90, 1, 0, 1);
 	glBindTexture(GL_TEXTURE_2D, tex);
 	gluQuadricTexture(qobj, true);
 	gluQuadricNormals(qobj, GL_SMOOTH);
-	gluSphere(qobj, 500, 500, 500);
+	gluSphere(qobj, 100, 100, 100);
 	gluDeleteQuadric(qobj);
 	glPopMatrix();
 
@@ -1779,7 +1323,7 @@ void myDisplay(void)
 	if (!level1Passed && level != 2) {
 		if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
 			level1Passed = true;
-
+			
 		}
 	}
 
@@ -1803,45 +1347,43 @@ void myDisplay(void)
 		numtargets--;
 	}
 	else {
-		message.push_back(48 + numtargets);
-		addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
+		message.push_back(48 + numtargets); 
+	addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
 
-		message.clear();
+	message.clear();
 
-		glColor3f(1, 1, 1); //level
-		for (int i = 0; i < 6; i++) {
-			message.push_back("Level "[i]);
-		}
-		message.push_back(48 + level);
-		addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
-		message.clear();
-		glColor3f(1, 1, 1); //level
-		for (int i = 0; i < 6; i++) {
-			message.push_back("Time  "[i]);
-		}
-		if (realtime < 100) {
-			message.push_back('0' + realtime / 10);
-			message.push_back('0' + realtime % 10);
-		}
-		else {
-			message.push_back('0' + realtime / 100);
-			message.push_back('0' + (realtime % 100) / 10);
-			message.push_back('0' + realtime % 10);
-		}
-
-		addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
-		glEnable(GL_TEXTURE_2D);
-		glutSwapBuffers();
-		printf("" + win);
-		glFlush();
+	glColor3f(1, 1, 1); //level
+	for (int i = 0; i < 6; i++) {
+		message.push_back("Level "[i]);
 	}
-}
+	message.push_back(48 + level);
+	addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
+	message.clear();
+	glColor3f(1, 1, 1); //level
+	for (int i = 0; i < 6; i++) {
+		message.push_back("Time  "[i]);
+	}
+	if (realtime < 100) {
+		message.push_back('0' + realtime / 10);
+		message.push_back('0' + realtime % 10); 
+	}
+	else {
+		message.push_back('0' + realtime / 100); 
+		message.push_back('0' + (realtime % 100) / 10); 
+		message.push_back('0' + realtime % 10); 
+	}
 
+	addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
+	glEnable(GL_TEXTURE_2D);
+	glutSwapBuffers();
+	printf("" + win);
+	glFlush();
+}
 
 void setupCamera() {
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(90, WIDTH / HEIGHT, 0.001, 1000);
+	gluPerspective(60, 640 / 480, 0.001, 100);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	player.camera.look();
@@ -1856,16 +1398,15 @@ void main(int argc, char** argv)
 	glutCreateWindow(title);
 	//glutFullScreen();
 	glutSetCursor(GLUT_CURSOR_NONE);
-
+	glutPassiveMotionFunc(mouseMove);
 	LoadAssets();
 	glutDisplayFunc(myDisplay);
 	glutIdleFunc(updatee);
 	glutTimerFunc(10, playerUpdate, 0);
 	glutTimerFunc(10, refresh, 0);
 	glutKeyboardFunc(Keyboard);
-
-	glutMouseFunc(Mouse);
-	init();
+	glutKeyboardUpFunc(keyUp);
+	glutSpecialFunc(Special);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_NORMALIZE);
 	glEnable(GL_COLOR_MATERIAL);
