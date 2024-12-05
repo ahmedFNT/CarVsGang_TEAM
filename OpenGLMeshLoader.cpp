@@ -112,6 +112,7 @@ Model_3DS building;
 Model_3DS building2;
 
 Model_3DS car;
+Model_3DS fuel;
 
 
 
@@ -533,75 +534,7 @@ public:
 				}
 			}
 		}
-		if (level == 2) {
-			l = 2.5;
-			w = 2.5;
-			if (abs(0 - x) <= radius + 2 / 2.0 && abs(0 - z) <= radius + 2 / 2.0) {
-				GLdouble dirX = (0 - x);
-				GLdouble dirZ = (0 - z);
-				if (0 + 2 / 2.0 > x && x > 0 - 2 / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (0 + 2 / 2.0 > z && z > 0 - 2 / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-			if (abs(8 - x) <= radius + l / 2.0 && abs(5 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (8 - x);
-				GLdouble dirZ = (5 - z);
-				if (8 + l / 2.0 > x && x > 8 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (5 + w / 2.0 > z && z > 5 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-
-			if (abs(3 - x) <= radius + l / 2.0 && abs(-4 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (3 - x);
-				GLdouble dirZ = (-4 - z);
-				if (3 + l / 2.0 > x && x > 3 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-4 + w / 2.0 > z && z > -4 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-
-			if (abs(-10 - x) <= radius + l / 2.0 && abs(-10 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (-10 - x);
-				GLdouble dirZ = (-10 - z);
-				if (-10 + l / 2.0 > x && x > -10 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-10 + w / 2.0 > z && z > -10 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-		}
-
-
-
+		
 		return 0;
 	}
 
@@ -750,6 +683,9 @@ void LoadAssets()
 	model_bush.Load("Models/bush/Bush2.3ds");
 	model_CJ.Load("Models/tree/cj.3ds");
 	car.Load("Models/car/car2.3ds");
+	fuel.Load("Models/fuel/jerrycan.3ds");
+
+
 	// Loading texture files	
 	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
@@ -758,6 +694,9 @@ void LoadAssets()
 	tex_box.Load("Textures/wood.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
+
+
+
 
 
 void updatee() {
@@ -1080,6 +1019,15 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
+	glPushMatrix();
+	glTranslatef(1, 0, 1);
+	glScalef(0.01, 0.01, 0.01);
+	fuel.Draw();
+	glPopMatrix();
+	
+
+
+
 
 
 	// Draw house Model
@@ -1178,7 +1126,7 @@ void sunlight(float intensity) {
 	GLfloat light_position[] = { 0.0, 5.0, 0.0, 1.0 };
 	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
 
-	GLfloat ambientLight[] = { (1.0 * intensity), (1.0 * intensity), (1.0 * intensity), 1.0f };
+	GLfloat ambientLight[] = { (2.0 * intensity), (2.0 * intensity), (2.0 * intensity), 1.0f };
 	glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight);
 
 	GLfloat diffuseLight[] = { intensity*2.0, intensity*2.0, intensity*2.0, 1.0f };
