@@ -112,7 +112,7 @@ Model_3DS building;
 Model_3DS building2;
 
 Model_3DS car;
-
+Model_3DS newhouse;
 
 
 //envioment 2
@@ -242,16 +242,12 @@ public:
 	}
 
 	void moveY(float d) {
-		//Eye = Eye + unitVector(Up) * d;
-		//At = At + unitVector(Up) * d;
-		/* At.y = min(At.y, 3); */
 		At.y += d;
 		if (At.y > 5) At.y = 5;
 		else if (At.y < -2) At.y = -2;
 
 
 	}
-
 	void moveZ(float d) {
 		Vector view = unitVector(At - Eye);
 		view.y = 0;
@@ -287,18 +283,12 @@ std::chrono::steady_clock::time_point ringStartTime;
 
 
 
-
-
-
-
-
-
 class Player
 {
 public:
 	GLdouble x, y, z, r;
 	GLdouble speed = 0.0;
-	GLdouble maxSpeed = 0.5; // Increased from 0.2
+	GLdouble maxSpeed = 0.3; // Increased from 0.2
 	GLdouble acceleration = 0.02; // Increased from 0.01
 	GLdouble deceleration = 0.03; // Increased from 0.02
 	GLdouble turnSpeed = 5.0; // Increased from 2.0
@@ -347,7 +337,7 @@ public:
 	}
 
 	void turn(double angle) {
-		if (std::abs(speed) > 0.01) {
+		if (std::abs(speed) > 0.0) {
 			r -= angle * turnSpeed * (speed / maxSpeed);
 			r = fmod(r, 360.0);
 		}
@@ -355,7 +345,7 @@ public:
 
 	void updateCamera() {
 		if (isFirstPerson) {
-			
+
 			float offsetForward = 0.3;
 			float offsetUpward = -1.3; 
 
@@ -404,8 +394,6 @@ public:
 		case 4: z -= adjustment; break;
 		}
 	}
-
-
 
 
 
@@ -469,72 +457,96 @@ public:
 	int isInWall() {
 		GLdouble radius = 1;
 		GLdouble l; GLdouble w;
+
 		if (level == 1) {
+			std::vector<std::pair<GLdouble, GLdouble>> walls = {
 
-			if (abs(0 - x) <= radius + 2 / 2.0 && abs(0 - z) <= radius + 0.5 / 2.0) {
-				GLdouble dirX = (0 - x);
-				GLdouble dirZ = (0 - z);
-				if (0 + 2 / 2.0 > x && x > 0 - 0.5 / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (0 + 0.5 / 2.0 > z && z > 0 - 0.5 / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
-			l = 2;// x
-			w = 2;// z
-			if (abs(8 - x) <= radius + l / 2.0 && abs(5 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (8 - x);
-				GLdouble dirZ = (5 - z);
-				if (8 + l / 2.0 > x && x > 8 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (5 + w / 2.0 > z && z > 5 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
+		   {-36, -12},
+		   {-36, -9},
+		   {-36, -6},
+		   {-36, -3},
+		   {-36, 0},
+		   {-36, 3},
+		   {-36, 6},
+		   {-36, 9},
+		   {-36, 12},
+		   {-36, 15},
+		   {-36, 18},
+		   {-36, 21},
+		   {-36, 24},
+		   {-36, 27},
+		   {-36, 28},
+		   {-36, 31},
+		   {-36, 34},
+		   {-36, 37},
+
+
+
+		   {-18, -12},
+		   {-18, -9},
+		   {-18, -6},
+		   {-18, -3},
+		   {-18, 0},
+		   {-18, 3},
+		   {-18, 6},
+		   {-18, 9},
+		   {-18, 12},
+		   {-18, 15},
+		   {-18, 18},
+		   {-18, 21},
+		   {-18, 24},
+		   {-18, 27},
+		   {-18, 28},
+		   {-18, 31},
+		   {-18, 34},
+		   {-18, 37},
+
+
+
+
+		   {10, -12},
+		   {10, -9},
+		   {10, -6},
+		   {10, -3},
+		   {10, 0},
+		   {10, 3},
+		   {10, 6},
+		   {10, 9},
+		   {10, 12},
+		   {10, 15},
+		   {10, 18},
+		   {10, 21},
+		   {10, 24},
+		   {10, 27},
+		   {10, 28},
+		   {10, 31},
+		   {10, 34},
+		   {10, 37}
+			};
+
+
+			for (const auto& wall : walls) {
+				GLdouble wallX = wall.first;
+				GLdouble wallZ = wall.second;
+
+
+				if (abs(wallX - x) <= 5 && abs(wallZ - z) <= 5) {
+					GLdouble dirX = (wallX - x);
+					GLdouble dirZ = (wallZ - z);
+
+
+					if (wallX + 2 / 2.0 > x && x > wallX - 0.5 / 2.0) {
+						return (dirZ >= 0) ? 4 : 3;
+					}
+
+					if (wallZ + 0.5 / 2.0 > z && z > wallZ - 0.5 / 2.0) {
+						return (dirX >= 0) ? 2 : 1;
+					}
 				}
 			}
 
-			if (abs(3 - x) <= radius + l / 2.0 && abs(-4 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (3 - x);
-				GLdouble dirZ = (-4 - z);
-				if (3 + l / 2.0 > x && x > 3 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-4 + w / 2.0 > z && z > -4 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
 
-			if (abs(-10 - x) <= radius + l / 2.0 && abs(-10 - z) <= radius + w / 2.0) {
-				GLdouble dirX = (-10 - x);
-				GLdouble dirZ = (-10 - z);
-				if (-10 + l / 2.0 > x && x > -10 - l / 2.0) {
-					if (dirZ >= 0)
-						return 4;
-					return 3;
-				}
-				if (-10 + w / 2.0 > z && z > -10 - w / 2.0)
-				{
-					if (dirX >= 0)
-						return 2;
-					return 1;
-				}
-			}
+
 		}
 		if (level == 2) {
 			l = 2.5;
@@ -608,12 +620,11 @@ public:
 		return 0;
 	}
 
-
 };
 
 
 
-Player player = Player(18, 2.35, 0, 0);
+Player player = Player(-3, 2.35, -20, -90);
 
 
 class PowerUp {
@@ -662,7 +673,7 @@ public:
 		}
 
 		glPushMatrix();
-		glTranslated(pos.x, pos.y, pos.z);
+		glTranslated(pos.x, 1, pos.z);
 		glRotated(180, 0, 1, 0);
 		glScaled(1, 1, 1);
 		model_target.Draw();
@@ -743,7 +754,8 @@ void LoadAssets()
 	model_target.Load("Models/house/gta.3ds");
 	model_power.Load("Models/untitled.3ds");
 	building.Load("Models/building111/Small_Building_1.3ds");
-	building2.Load("Models/3DS-02/Building-02.3ds");
+
+
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
@@ -848,32 +860,492 @@ void setUpFirstLevel() {
 	RenderGround();
 
 	glPushMatrix();
-	glTranslatef(8, 0, 5);
+	glTranslatef(2, 0, -12);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
+	glPushMatrix();
+	glTranslatef(-8, 0, -8);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+	glPushMatrix();
+	glTranslatef(2, 0, -7);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+	glPushMatrix();
+	glTranslatef(-8, 0, -3);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+	glPushMatrix();
+	glTranslatef(2, 0, 0);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+	glPushMatrix();
+	glTranslatef(-8, 0, 3);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+	
+
+
+
 
 	glPushMatrix();
 	glTranslatef(10, 2, 10);
 	glScalef(0.2f, 0.5, 0.2f);
 	glRotatef(rotation, 0, 1, 0);
 	model_power.Draw();
-	glTranslatef(-18, 0, 5);
+	glPopMatrix();
+
+
+
+
+	//right
+	glPushMatrix();
+	glTranslatef(-36, 0, -12);
 	glScalef(1, 2.5f, 1.0f);
 	glRotatef(90, 0, 1, 0);
 	building.Draw();
 	glPopMatrix();
 
+
+
 	glPushMatrix();
-	glTranslatef(-18, 0, -5);
-	glScalef(0.1, 0.2f, 0.1f);
+	glTranslatef(-36, 0, -9);
+	glScalef(1, 2.5f, 1.0f);
 	glRotatef(90, 0, 1, 0);
-	building2.Draw();
+	building.Draw();
 	glPopMatrix();
 
 
+
+	glPushMatrix();
+	glTranslatef(-36, 0, -6);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, -3);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 0);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 3);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 6);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 9);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 12);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 15);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 18);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 21);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 24);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 27);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 28);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 31);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 34);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-36, 0, 37);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	//middle
+	glPushMatrix();
+	glTranslatef(-18, 0, -12);
+	glScalef(1, 2.5f, 1.0f);
+	
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, -9);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, -6);
+	glScalef(1, 2.5f, 1.0f);
+
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, -3);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 0);
+	glScalef(1, 2.5f, 1.0f);
+	
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 3);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 6);
+	glScalef(1, 2.5f, 1.0f);
+	
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 9);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 12);
+	glScalef(1, 2.5f, 1.0f);
+
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 15);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 18);
+	glScalef(1, 2.5f, 1.0f);
+
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0,21);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 24);
+	glScalef(1, 2.5f, 1.0f);
+	
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 27);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 28);
+	glScalef(1, 2.5f, 1.0f);
+	
+	building.Draw();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 31);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 34);
+	glScalef(1, 2.5f, 1.0f);
+
+	building.Draw();
+	glPopMatrix();
+
+
+
+	glPushMatrix();
+	glTranslatef(-18, 0, 37);
+	glScalef(1, 2.5f, 1.0f);
+	glRotatef(90, 0, 1, 0);
+	building.Draw();
+	glPopMatrix();
+
+
+
+
+
+
+	////left buildings
+	glPushMatrix();
+	glTranslatef(10, 0, -12);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, -9);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, -6);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, -3);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 0);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 3);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 6);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 9);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 12);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 15);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 18);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 21);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 24);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 27);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 28);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 31);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 34);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(10, 0, 37);
+	glScalef(1, 2.5f, 1.0f);
+	building.Draw();
+	glPopMatrix();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	powerUp.draw();
+
+
 
 	target1.draw();
 	target1.pickUp();
