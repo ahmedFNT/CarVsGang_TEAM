@@ -301,14 +301,10 @@ public:
 	}
 	bool isCollidingWithHouse() {
 		// Define the house boundaries (adjust as needed based on your house model)
-<<<<<<< HEAD
+
 		GLdouble houseMinX = -13, houseMaxX = 3; // Example X boundaries of the house   X os the front and back og houise
 		GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house   Z is the left and right of the house that has doors
-=======
-		GLdouble houseMinX = -12.5, houseMaxX = 2.9; // Example X boundaries of the house   X os the front and back og houise 
-		GLdouble houseMinZ = -11.8, houseMaxZ = 0.8; // Example Z boundaries of the house   Z is the left and right of the house that has doors
->>>>>>> 2a850b4fbdf5ca8a6e7124f9d9704f7598cbe09e
-
+        
 		// Check if player's position is within the house boundaries
 		if (x >= houseMinX && x <= houseMaxX && z >= houseMinZ && z <= houseMaxZ) {
 			return true; // Player is inside the house
