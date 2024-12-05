@@ -113,6 +113,8 @@ Model_3DS model_house;
 Model_3DS model_tree;
 Model_3DS model_tree1;
 Model_3DS model_bush;
+Model_3DS model_Bigbush;
+
 Model_3DS model_CJ;
 // Textures
 GLTexture tex_ground;
@@ -319,6 +321,41 @@ public:
 		x -= adjustment * cos(DEG2RAD(-r));
 		z -= adjustment * sin(DEG2RAD(-r));
 	}
+	// New method to check if the player collides with any tree
+	bool isCollidingWithTrees() {
+		// Define tree positions and radii
+		struct Tree {
+			GLdouble x, z, radius;
+		};
+
+		// List of trees in the level with positions and radius
+		Tree trees[] = {
+			{ 25, 30, 1.5 }, { -30, -30, 1.5 }, { -30, 21, 1.5 }, { 30, -30, 1.5 },
+			{ 5, -30, 1.5 }, { 30, 0, 1.5 }, { 0, 25, 1.5 }, { -30, 0, 1.5 },
+			{ 7, 8, 1.5 }, { -7, 8, 1.5 }, { 10, -8, 1.5 }, { -15, -16, 1.5 }
+		};
+
+		// Check if player's position is within any of the tree's collision radius
+		for (auto& tree : trees) {
+			GLdouble distance = sqrt(pow(x - tree.x, 2) + pow(z - tree.z, 2));
+			if (distance < tree.radius) {
+				return true;  // Player is colliding with a tree
+			}
+		}
+		return false;
+	}
+	void handleTreeCollision() {
+		// Stop movement and handle the tree collision
+		speed = 0;
+
+		// Optionally, adjust position slightly to avoid getting stuck inside the tree
+		GLdouble adjustment = 0.1; // Adjust the distance to move back after collision
+
+		// Move player away from the tree
+		x -= adjustment * cos(DEG2RAD(-r));
+		z -= adjustment * sin(DEG2RAD(-r));
+	}
+
 
 
 	void update() {
@@ -328,8 +365,11 @@ public:
 		if (isCollidingWithHouse() && level == 2) {
 			handleHouseCollision();
 		}
+		else if (isCollidingWithTrees() && level == 2) {
+			handleTreeCollision();
+		}
 		else if (dir != 0) {
-			//handleCollision(dir);
+			handleCollision(dir);
 		}
 		else {
 			GLdouble newX = x + speed * cos(DEG2RAD(-r));
@@ -632,7 +672,7 @@ public:
 
 
 
-Player player = Player(15, 2.35, 15, -90);
+Player player = Player(-3, 2.35, -20, -90);
 
 
 class PowerUp {
@@ -771,6 +811,7 @@ void LoadAssets()
 	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/bush/Bush2.3ds");
+	model_Bigbush.Load("Models/bush/Bush 2 N131014.3DS");
 	model_CJ.Load("Models/tree/cj.3ds");
 	car.Load("Models/car/car2.3ds");
 	// Loading texture files	
@@ -1654,6 +1695,13 @@ void setUpSecondLevel() {
 	glScalef(0.001, 0.0025, 0.001);
 	glScalef(0.5, 0.5, 0.5);
 	model_bush.Draw();
+	glPopMatrix();
+
+	//// Draw  Big Bush Model
+	glPushMatrix();
+	glTranslatef(0.05, 0.1, 0.05);
+	glScalef(0.5, 0.5, 0.5);
+	model_Bigbush.Draw();
 	glPopMatrix();
 
 
