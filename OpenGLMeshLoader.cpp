@@ -204,7 +204,7 @@ double dotProduct(Vector a, Vector b) {
 	return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 double rotation_angle(Vector a, Vector b) {
-	// the angle between two vectors is to get the cos inverse of the dot product diviede by the magnitudes of the vectors 
+	// the angle between two vectors is to get the cos inverse of the dot product diviede by the magnitudes of the vectors
 	return DEG2RAD(acos(dotProduct(a, b) / (magnitude(a) * magnitude(b))));
 }
 
@@ -301,8 +301,13 @@ public:
 	}
 	bool isCollidingWithHouse() {
 		// Define the house boundaries (adjust as needed based on your house model)
+<<<<<<< HEAD
+		GLdouble houseMinX = -13, houseMaxX = 3; // Example X boundaries of the house   X os the front and back og houise
+		GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house   Z is the left and right of the house that has doors
+=======
 		GLdouble houseMinX = -12.5, houseMaxX = 2.9; // Example X boundaries of the house   X os the front and back og houise 
 		GLdouble houseMinZ = -11.8, houseMaxZ = 0.8; // Example Z boundaries of the house   Z is the left and right of the house that has doors
+>>>>>>> 2a850b4fbdf5ca8a6e7124f9d9704f7598cbe09e
 
 		// Check if player's position is within the house boundaries
 		if (x >= houseMinX && x <= houseMaxX && z >= houseMinZ && z <= houseMaxZ) {
@@ -405,7 +410,7 @@ public:
 			z + offsetForward * sin(DEG2RAD(-r)) - offsetSide * cos(DEG2RAD(-r))
 		);
 
-	
+
 		setupHeadlight(GL_LIGHT1, headlightLeft, r);
 		setupHeadlight(GL_LIGHT2, headlightRight, r);
 	}
@@ -416,9 +421,9 @@ public:
 
 		// Light direction (pointing forward)
 		GLfloat lightDirection[] = {
-			cos(DEG2RAD(-rotation)),
-			-0.2f, // Slight downward angle
-			sin(DEG2RAD(-rotation))
+		cos(DEG2RAD(-rotation)),
+		-0.2f, // Slight downward angle
+		sin(DEG2RAD(-rotation))
 		};
 
 		// Light properties
@@ -574,67 +579,67 @@ public:
 		if (level == 1) {
 			std::vector<std::pair<GLdouble, GLdouble>> walls = {
 
-		   {-36, -12},
-		   {-36, -9},
-		   {-36, -6},
-		   {-36, -3},
-		   {-36, 0},
-		   {-36, 3},
-		   {-36, 6},
-		   {-36, 9},
-		   {-36, 12},
-		   {-36, 15},
-		   {-36, 18},
-		   {-36, 21},
-		   {-36, 24},
-		   {-36, 27},
-		   {-36, 28},
-		   {-36, 31},
-		   {-36, 34},
-		   {-36, 37},
+			 {-36, -12},
+			 {-36, -9},
+			 {-36, -6},
+			 {-36, -3},
+			 {-36, 0},
+			 {-36, 3},
+			 {-36, 6},
+			 {-36, 9},
+			 {-36, 12},
+			 {-36, 15},
+			 {-36, 18},
+			 {-36, 21},
+			 {-36, 24},
+			 {-36, 27},
+			 {-36, 28},
+			 {-36, 31},
+			 {-36, 34},
+			 {-36, 37},
 
 
 
-		   {-18, -12},
-		   {-18, -9},
-		   {-18, -6},
-		   {-18, -3},
-		   {-18, 0},
-		   {-18, 3},
-		   {-18, 6},
-		   {-18, 9},
-		   {-18, 12},
-		   {-18, 15},
-		   {-18, 18},
-		   {-18, 21},
-		   {-18, 24},
-		   {-18, 27},
-		   {-18, 28},
-		   {-18, 31},
-		   {-18, 34},
-		   {-18, 37},
+			 {-18, -12},
+			 {-18, -9},
+			 {-18, -6},
+			 {-18, -3},
+			 {-18, 0},
+			 {-18, 3},
+			 {-18, 6},
+			 {-18, 9},
+			 {-18, 12},
+			 {-18, 15},
+			 {-18, 18},
+			 {-18, 21},
+			 {-18, 24},
+			 {-18, 27},
+			 {-18, 28},
+			 {-18, 31},
+			 {-18, 34},
+			 {-18, 37},
 
 
 
 
-		   {10, -12},
-		   {10, -9},
-		   {10, -6},
-		   {10, -3},
-		   {10, 0},
-		   {10, 3},
-		   {10, 6},
-		   {10, 9},
-		   {10, 12},
-		   {10, 15},
-		   {10, 18},
-		   {10, 21},
-		   {10, 24},
-		   {10, 27},
-		   {10, 28},
-		   {10, 31},
-		   {10, 34},
-		   {10, 37}
+			 {10, -12},
+			 {10, -9},
+			 {10, -6},
+			 {10, -3},
+			 {10, 0},
+			 {10, 3},
+			 {10, 6},
+			 {10, 9},
+			 {10, 12},
+			 {10, 15},
+			 {10, 18},
+			 {10, 21},
+			 {10, 24},
+			 {10, 27},
+			 {10, 28},
+			 {10, 31},
+			 {10, 34},
+			 {10, 37}
 			};
 
 
@@ -710,17 +715,22 @@ class targett {
 public:
 	Vector pos;
 	int type;
-	targett(Vector _pos, int _type) : pos(_pos), type(_type) {}
-	// Method to draw the target only if it is not picked up
+	bool hit;
+	targett(Vector _pos, int _type, bool _hit) : pos(_pos), type(_type), hit(_hit) {}
 	void draw() {
-		// If it's picked up, return without drawing
-		if (pos.y < -90) { // Assuming position being way below the expected ground level indicates it's picked up
+		if (pos.y < -90) {
 			return;
 		}
-
 		glPushMatrix();
 		glTranslated(pos.x, 1, pos.z);
-		glRotated(180, 0, 1, 0);
+		if (!hit) {
+			glRotated(180, 0, 1, 0);
+		}
+		else {
+			glRotated(270, 1, 0, 0); 
+	
+
+		}
 		glScaled(1, 1, 1);
 		model_target.Draw();
 		glPopMatrix();
@@ -728,10 +738,14 @@ public:
 
 	void pickUp() {
 		// Check if the player is close enough to collect the target
-		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(1)) {
-			pos = Vector(0, -100, 0);  // Move "picked up" item below the ground
-			numtargets += 1;           // Increment the bullet counter
-			collectedBullet = true;    // Mark as collected
+		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(4)) {
+			pos = Vector(pos.x, pos.y, pos.z + 2);  // Move "picked up" item below the ground
+			if (hit) {
+				pos = Vector(pos.x, -100, pos.z + 2);
+			}
+			hit = true;
+			numtargets += 1;
+			collectedBullet = true;
 			displayRing = true;        // Trigger ring display
 		}
 	}
@@ -739,11 +753,11 @@ public:
 
 
 
-targett target1 = targett(Vector(10, 2, -15), 0),
-target2 = targett(Vector(10, 2, 15), 0),
-target3 = targett(Vector(10, 2, 11), 0),
-target4 = targett(Vector(10, 2, -11), 0),
-target5 = targett(Vector(10, 2, 7), 0);
+targett target1 = targett(Vector(5, 2, 5), 0, false),
+target2 = targett(Vector(0, 2, 0), 0, false),
+target3 = targett(Vector(10, 2, 11), 0, false),
+target4 = targett(Vector(10, 2, -11), 0, false),
+target5 = targett(Vector(10, 2, 7), 0, false);
 
 
 
@@ -807,14 +821,13 @@ void LoadAssets()
 
 	///envioment 2
 	model_house.Load("Models/house/uploads_files_673989_model_dom_2.3DS");
-	//model_tree.Load("Models/tree/Date Palm.3ds");
-	//model_tree1.Load("Models/tree/Tree1.3ds");hemlock.3ds
+
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/bush/Bush2.3ds");
 	model_Bigbush.Load("Models/bush/Bush 2 N131014.3DS");
 	model_CJ.Load("Models/tree/cj.3ds");
 	car.Load("Models/car/car2.3ds");
-	// Loading texture files	
+	// Loading texture files
 	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
@@ -822,7 +835,6 @@ void LoadAssets()
 	tex_box.Load("Textures/wood.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
-
 
 void updatee() {
 	rotation += 0.001;
@@ -834,7 +846,7 @@ void updatee() {
 	if (powerUp.collect()) {
 		std::string winStr = "powerup collected ";
 		originalSpeed = player.speed; // Store original speed
-		player.speed =player.topspeed; // Double the speed
+		player.speed = player.topspeed; // Double the speed
 		speedBoostActive = true; // Activate the speed boost
 		speedBoostStartTime = std::chrono::steady_clock::now(); // Start timer
 	}
@@ -865,8 +877,6 @@ void RenderGround()
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		/*glEnable(GL_TEXTURE_2D);*/
 	};
-
-
 
 
 	glPushMatrix();
@@ -1038,15 +1048,15 @@ void setUpFirstLevel() {
 	glPopMatrix();
 
 
-	
-	
+
+
 	glPushMatrix();
 	glTranslatef(2, 0, 0);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
-	
+
 
 
 
@@ -1614,7 +1624,7 @@ void setUpSecondLevel() {
 
 
 
-	// Draw Bush Model 
+	// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(8.6, 0.3, 13);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1622,7 +1632,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -11);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1631,7 +1641,7 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -11);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1639,7 +1649,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(16.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1647,7 +1657,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-16.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1656,7 +1666,7 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(4.6, 0.3, 23);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1664,7 +1674,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-4.6, 0.3, 21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1673,7 +1683,7 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-24.6, 0.3, 21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1681,7 +1691,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-2.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1689,7 +1699,7 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
-	//// Draw Bush Model 
+	//// Draw Bush Model
 	glPushMatrix();
 	glTranslatef(-12.6, 0.3, -21);
 	glScalef(0.001, 0.0025, 0.001);
@@ -1780,8 +1790,8 @@ void Keyboard(unsigned char key, int x, int y) {
 	case GLUT_KEY_ESCAPE:
 		exit(EXIT_SUCCESS);
 		/*case ' ':
-			player.teleport();
-			break;*/
+		player.teleport();
+		break;*/
 	case ']':
 		hasBlue = true;
 		hasRed = true;
