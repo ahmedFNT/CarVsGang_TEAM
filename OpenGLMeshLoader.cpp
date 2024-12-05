@@ -306,17 +306,44 @@ public:
 		z = _z;
 		r = _r;
 	}
+	bool isCollidingWithHouse() {
+		// Define the house boundaries (adjust as needed based on your house model)
+		GLdouble houseMinX = -13, houseMaxX = 3; // Example X boundaries of the house   X os the front and back og houise 
+		GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house   Z is the left and right of the house that has doors
+
+		// Check if player's position is within the house boundaries
+		if (x >= houseMinX && x <= houseMaxX && z >= houseMinZ && z <= houseMaxZ) {
+			return true; // Player is inside the house
+		}
+		return false;
+	}
+	void handleHouseCollision() {
+		// Stop movement
+		speed = 0;
+
+		// Optionally, adjust position slightly to avoid getting stuck inside the house
+		GLdouble adjustment = 0.1; // Adjust the distance to move back after collision
+
+		// Based on the player's direction, move them slightly away from the house
+		x -= adjustment * cos(DEG2RAD(-r));
+		z -= adjustment * sin(DEG2RAD(-r));
+	}
+
 
 	void update() {
 		GLdouble dir = isInWall();
-		if (dir != 0) {
+
+		if (isCollidingWithHouse() && level == 2) {
+			handleHouseCollision();
+		}
+		else if (dir != 0) {
 			handleCollision(dir);
 		}
 		else {
-			// Change back to positive speed for forward movement
 			GLdouble newX = x + speed * cos(DEG2RAD(-r));
 			GLdouble newZ = z + speed * sin(DEG2RAD(-r));
 
+			// Check if the new position is valid (within the level boundaries)
 			if (newX >= -80 && newX <= 80 && newZ >= -80 && newZ <= 80) {
 				x = newX;
 				z = newZ;
@@ -325,6 +352,7 @@ public:
 				speed = 0;
 			}
 		}
+
 		updateCamera();
 	}
 	void updateHeadlights() {
