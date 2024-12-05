@@ -586,7 +586,7 @@ public:
 				GLdouble wallZ = wall.second;
 
 
-				if (abs(wallX - x) <= 5 && abs(wallZ - z) <= 5) {
+				if (abs(wallX - x) <= 4 && abs(wallZ - z) <= 4) {
 					GLdouble dirX = (wallX - x);
 					GLdouble dirZ = (wallZ - z);
 
