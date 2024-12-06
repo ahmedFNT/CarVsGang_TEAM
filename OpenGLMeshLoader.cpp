@@ -91,7 +91,7 @@ GLdouble fovy = 45.0;
 GLdouble aspectRatio = (GLdouble)WIDTH / (GLdouble)HEIGHT;
 GLdouble zNear = 0.1;
 GLdouble zFar = 200;
-int realtime = 120;
+int realtime = 60;
 float rotation = 0.0f;
 // Model Variables
 
@@ -368,6 +368,33 @@ void showGameWonScreen() {
 	glEnable(GL_DEPTH_TEST);
 }
 
+void showGameLostScreen() {
+	
+
+	glDisable(GL_LIGHTING);
+	glDisable(GL_DEPTH_TEST);
+
+	glClearColor(0.6f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glColor3f(1.0f, 1.0f, 1.0f);  // Set text color to white
+	renderText(WIDTH / 2 - 100, HEIGHT / 2, "GAME LOST!");
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+
+	glEnable(GL_LIGHTING);
+	glEnable(GL_DEPTH_TEST);
+}
 
 
 
@@ -1225,6 +1252,27 @@ void drawBox() {
 	glEnd();
 	glDisable(GL_TEXTURE_2D);
 };
+
+
+
+bool areGangMembersRemaining() {
+	if (level == 1) {
+		// In level 1, check if all targets have been hit
+		return numtargets < 5;
+	}
+	else if (level == 2) {
+		// In level 2, check if any gang members are still active
+		for (const auto& gangMember : player.gangMembers) {
+			if (gangMember.isActive) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+
 
 void LoadAssets()
 {
@@ -2222,7 +2270,7 @@ void decrementRealtime() {
 
 	// Decrement real-time based on the elapsed real-time
 	if (realtime != 0)
-		realtime = 120 - static_cast<int>(elapsedSeconds);
+		realtime = 60 - static_cast<int>(elapsedSeconds);
 	else
 		realtime = 0;
 }
@@ -2287,159 +2335,114 @@ void drawInfoBox(int timeRemaining, int gangMembersLeft) {
 	glPopMatrix();
 	glEnable(GL_LIGHTING);
 }
+
+
+
+/// //////////////////////////////////
+
 void myDisplay(void)
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	float intensity = calculateIntensity(realtime);
-	
-	
 
-	if (player.checkAllGangMembersDefeated() && level == 2) {
-		allGangMembersDefeated = true;
+	sunlight(intensity);
+	setupCamera();
+
+	// Render skybox
+	glPushMatrix();
+	GLUquadricObj* qobj;
+	qobj = gluNewQuadric();
+	glTranslated(0, 0, 0);
+	glRotated(90, 1, 0, 1);
+	glBindTexture(GL_TEXTURE_2D, tex);
+	gluQuadricTexture(qobj, true);
+	gluQuadricNormals(qobj, GL_SMOOTH);
+	gluSphere(qobj, 500, 500, 500);
+	gluDeleteQuadric(qobj);
+	glPopMatrix();
+
+	bool gameOver = false;
+
+	if (realtime <= 0 && areGangMembersRemaining()) {
+		showGameLostScreen();
+		gameOver = true;
 	}
-
-	if (allGangMembersDefeated && level ==2) {
+	else if ((level == 2 && player.checkAllGangMembersDefeated())) {
 		showGameWonScreen();
-		glutSwapBuffers();
-		glFlush();
+		gameOver = true;
 	}
-	else {
-		// Existing game rendering code
-		sunlight(intensity);
-		setupCamera();
-		
-		///////////////////////////////////////////////////////////////////////////////////
+	if (!gameOver) {
+		// Render game environment
+		if (level == 1) {
+			setUpFirstLevel();
 
-		if (win) {
-			glPushMatrix();
-			glColor3f(1, 1, 1);
-			std::string winStr = "YOU WIN!! <3";
-			glPopMatrix();
-			renderBitmapString(winStr.c_str(), 200.0f, glutGet(GLUT_WINDOW_HEIGHT) - 200.0f);
+
+
 
 		}
-		if (lose) {
-			glPushMatrix();
-			glColor3f(1, 1, 1);
-			std::string winStr = "YOU LOST..</3";
-			glPopMatrix();
-			renderBitmapString(winStr.c_str(), 200.0f, glutGet(GLUT_WINDOW_HEIGHT) - 200.0f);
+		else {
+			
+				setUpSecondLevel();
+				int gangMembersLeft = 0;
+				for (const auto& gangMember : player.gangMembers) {
+					if (gangMember.isActive) {
+						gangMembersLeft++;
+					}
+				}
+				drawInfoBox(realtime, gangMembersLeft);
+			
 		}
+
+		player.draw();
+
+		// Check for level completion
+		if (!level1Passed && level == 1) {
+			if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
+				level1Passed = true;
+			}
+		}
+
+		// Render HUD
+		glDisable(GL_LIGHTING);
+		glMatrixMode(GL_PROJECTION);
+		glPushMatrix();
+		glLoadIdentity();
+		glOrtho(0, WIDTH, 0, HEIGHT, -1, 1);
+		glMatrixMode(GL_MODELVIEW);
+		glPushMatrix();
+		glLoadIdentity();
+
+		glColor3f(1, 1, 1);
+
+		// Display hits
+		std::string hitsStr = "Hits: " + std::to_string(numtargets);
+		renderBitmapString(hitsStr.c_str(), 30, 910);
+
+		// Display level
+		std::string levelStr = "Level: " + std::to_string(level);
+		renderBitmapString(levelStr.c_str(), 30, 970);
+
+		// Display time
+		std::string timeStr = "Time: " + std::to_string(realtime);
+		renderBitmapString(timeStr.c_str(), 30, 1030);
+
+		glMatrixMode(GL_PROJECTION);
+		glPopMatrix();
+		glMatrixMode(GL_MODELVIEW);
+		glPopMatrix();
+		glEnable(GL_LIGHTING);
+
 		// Update real-time
 		if (!win && !lose) {
 			decrementRealtime();
-
-		}
-		if (numtargets == 5) {
-			win = true;
-			last++;
-		}
-		if ((realtime == 0) && last == 0) {
-			lose = true;
-			printf("ZZZZZZZZZZZZZZZZ1");
-			last++;
 		}
 
-		float intensity = calculateIntensity(realtime);
-		sunlight(intensity);
-		setupCamera();
-		glPushMatrix();
-		GLUquadricObj* qobj;
-		qobj = gluNewQuadric();
-		glTranslated(0, 0, 0);
-		glRotated(90, 1, 0, 1);
-		glBindTexture(GL_TEXTURE_2D, tex);
-		gluQuadricTexture(qobj, true);
-		gluQuadricNormals(qobj, GL_SMOOTH);
-		gluSphere(qobj, 500, 500, 500);
-		gluDeleteQuadric(qobj);
-		glPopMatrix();
-
-		if (level == 1) {
-			setUpFirstLevel();
-		}
-
-	player.draw();
-	if (level != 1) {
-		setUpSecondLevel();
-		int gangMembersLeft = 0;
-		for (const auto& gangMember : player.gangMembers) {
-			if (gangMember.isActive) {
-				gangMembersLeft++;
-			}
-		}
-
-		drawInfoBox(realtime, gangMembersLeft);
-
-
+		
 	}
-
-		if (!level1Passed && level != 2) {
-			if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
-				level1Passed = true;
-
-			}
-		}
-
-		glDisable(GL_TEXTURE_2D);
-		glMatrixMode(GL_PROJECTION);
-		glLoadIdentity();
-		glOrtho(0, 1920, 0, 1080, -1, 1);
-		glMatrixMode(GL_MODELVIEW);
-		glLoadIdentity();
-
-		vector<char> message;
-		glColor3f(1, 1, 1);
-
-
-		for (int i = 0; i < 11; i++) {
-			message.push_back("Hits "[i]);
-		}
-		if (numtargets == -1) {
-			numtargets++;
-			message.push_back(48 + numtargets);
-			numtargets--;
-		}
-		else {
-			message.push_back(48 + numtargets);
-			addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
-
-			message.clear();
-
-			glColor3f(1, 1, 1); //level
-			for (int i = 0; i < 6; i++) {
-				message.push_back("Level "[i]);
-			}
-			message.push_back(48 + level);
-			addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
-			message.clear();
-			glColor3f(1, 1, 1); //level
-			for (int i = 0; i < 6; i++) {
-				message.push_back("Time  "[i]);
-			}
-			if (realtime < 100) {
-				message.push_back('0' + realtime / 10);
-				message.push_back('0' + realtime % 10);
-			}
-			else {
-				message.push_back('0' + realtime / 100);
-				message.push_back('0' + (realtime % 100) / 10);
-				message.push_back('0' + realtime % 10);
-			}////
-
-			addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
-			glEnable(GL_TEXTURE_2D);
-			glutSwapBuffers();
-			printf("" + win);
-			glFlush();
-		}
-	//////////////////////////////////////////////////////////////////
+	glutSwapBuffers();
+	glFlush();
 	
-	}
-
-	
-
-}///
+}//////////////////////
 
 
 void setupCamera() {
