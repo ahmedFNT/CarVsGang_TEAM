@@ -19,8 +19,7 @@
 #include <vector>
 #include <tuple>
 #include <windows.h>
-
-
+//#include <SFML/Audio.hpp>
 
 
 #define NOMINMAX
@@ -28,11 +27,32 @@
 
 
 
-
-
 using namespace std;
 #define GLUT_KEY_ESCAPE 27
 #define DEG2RAD(a) (a * 0.0174532925)
+
+
+
+//sf::SoundBuffer gamewinBuffer;
+//sf::Sound gamewin;
+//
+//sf::SoundBuffer gameloseBuffer;
+//sf::Sound gamelose;
+//
+//sf::SoundBuffer transitionBuffer;
+//sf::Sound transition;
+//
+//sf::SoundBuffer powerupBuffer;
+//sf::Sound powerup;
+//
+//sf::SoundBuffer obstacleBuffer;
+//sf::Sound obstacle;
+//
+//
+//
+//bool gameLostSoundPlayed = false;
+//bool gamewinsoundplayed = false;
+
 
 
 
@@ -91,7 +111,7 @@ GLdouble fovy = 45.0;
 GLdouble aspectRatio = (GLdouble)WIDTH / (GLdouble)HEIGHT;
 GLdouble zNear = 0.1;
 GLdouble zFar = 200;
-int realtime = 120;
+int realtime = 5;
 float rotation = 0.0f;
 // Model Variables
 
@@ -127,6 +147,13 @@ GLTexture tex_bush;
 
 
 int numtargets = 0;
+
+bool allGangMembersDefeated = false;
+
+
+bool transitioningToLevel2 = false;
+std::chrono::time_point<std::chrono::high_resolution_clock> transitionStartTime;
+
 
 //================================================================================================//
 void addText(float x, float y, void* font, vector<char> vec) {//used to display text on screen
@@ -309,7 +336,7 @@ struct BigBush {
 	};
 
 	BigBush bigBushes[2] = {
-		{ -3.5, -1.2, 4 },
+		{ -3.5, -1.2, 3 },
 		{ -9, -12.3, 3 } //
 	};
 
@@ -328,6 +355,99 @@ bool isBoostActive = false;
 GLdouble boostedSpeed = 0.5;  // Speed when boost is active
 std::chrono::steady_clock::time_point boostStartTime;
 GLdouble rotAngle = 0.0;
+
+
+
+
+
+void renderText(float x, float y, const char* text) {
+	glRasterPos2f(x, y);
+	for (const char* c = text; *c != '\0'; c++) {
+		glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, *c);
+	}
+}
+
+void showGameWonScreen() {
+	glDisable(GL_LIGHTING);
+	glDisable(GL_DEPTH_TEST);
+
+	glClearColor(0.0f, 0.6f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glColor3f(1.0f, 1.0f, 1.0f);  // Set text color to white
+	renderText(WIDTH / 2 - 100, HEIGHT / 2, "GAME WON!");
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+	glEnable(GL_LIGHTING);
+	glEnable(GL_DEPTH_TEST);
+}
+
+void showTransitionScreen() {
+	glDisable(GL_LIGHTING);
+	glDisable(GL_DEPTH_TEST);
+
+	glClearColor(0.0f, 0.6f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glColor3f(1.0f, 1.0f, 1.0f);  // Set text color to white
+	renderText(WIDTH / 2 - 100, HEIGHT / 2, "Now to level 2!");
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+	glEnable(GL_LIGHTING);
+	glEnable(GL_DEPTH_TEST);
+}
+void showGameLostScreen() {
+
+	glDisable(GL_LIGHTING);
+	glDisable(GL_DEPTH_TEST);
+
+	glClearColor(0.6f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glColor3f(1.0f, 1.0f, 1.0f);  // Set text color to white
+	renderText(WIDTH / 2 - 100, HEIGHT / 2, "GAME LOST!");
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+
+	glEnable(GL_LIGHTING);
+	glEnable(GL_DEPTH_TEST);
+}
+
+
+
+
+
+
 
 class GangMember {
 public:
@@ -392,6 +512,9 @@ public:
 		}
 	}
 };
+
+
+
 
 class Player
 {
@@ -553,6 +676,7 @@ public:
 				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
 				if (distance < 2.0) {  // Adjust this value based on your desired collision radius
 					return true;
+
 				}
 			}
 		}
@@ -568,6 +692,8 @@ public:
 			if (gangMember.isActive && gangMember.collisionState == 0) {
 				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
 				if (distance < 2.0) {
+
+
 					Vector playerPosition(x, y, z);
 					gangMember.handleCollision(playerPosition);
 					speed = 0;  // Stop the player's car
@@ -577,6 +703,14 @@ public:
 		}
 	}
 
+	bool checkAllGangMembersDefeated() {
+		for (const auto& gangMember : gangMembers) {
+			if (gangMember.isActive) {
+				return false;
+			}
+		}
+		return true;
+	}
 
 
 
@@ -1002,6 +1136,15 @@ bool isPositionValid(GLdouble x, GLdouble z) {
 			return false;
 		}
 	}
+	// Check distance from other gang members (at least 5 units away)
+	for (auto& gangMember : gangMembers) {
+		if (gangMember.isActive) {
+			GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
+			if (distance < 5.0) {  // Ensure that the new position is at least 5 units away from existing gang members
+				return false;
+			}
+		}
+	}
 
 	return true;  // Position is valid
 }
@@ -1108,15 +1251,18 @@ public:
 
 	void pickUp() {
 		// Check if the player is close enough to collect the target
-		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(4)) {
+		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(1)) {
 			pos = Vector(pos.x, pos.y, pos.z + 2);  // Move "picked up" item below the ground
 			if (hit) {
 				pos = Vector(pos.x, -50, pos.z + 2);
 			}
+			else {
+				numtargets += 1;
+			}
 			hit = true;
-			numtargets += 1;
 			collectedBullet = true;
 			displayRing = true;        // Trigger ring display
+
 		}
 	}
 };
@@ -1170,6 +1316,27 @@ void drawBox() {
 	glEnd();
 	glDisable(GL_TEXTURE_2D);
 };
+
+
+
+bool areGangMembersRemaining() {
+	if (level == 1) {
+		// In level 1, check if all targets have been hit
+		return numtargets < 2;
+	}
+	else if (level == 2) {
+		// In level 2, check if any gang members are still active
+		for (const auto& gangMember : player.gangMembers) {
+			if (gangMember.isActive) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+
+
 
 void LoadAssets()
 {
@@ -2150,37 +2317,34 @@ void Keyboard(unsigned char key, int x, int y) {
 bool ending = false;
 
 
-
 void sunlight(float intensity) {
 	glEnable(GL_LIGHTING);
 	glEnable(GL_LIGHT0);
 
-
-
-
-
 	GLfloat light_position[] = { 0.0, 5.0, 0.0, 1.0 };
 	glLightfv(GL_LIGHT0, GL_POSITION, light_position);
 
-	GLfloat ambientLight[] = { (2.0 * intensity), (2.0 * intensity), (2.0 * intensity), 1.0f };
+	GLfloat ambientLight[] = { (2.0f * intensity), (2.0f * intensity), (2.0f * intensity), 1.0f };
 	glLightfv(GL_LIGHT0, GL_AMBIENT, ambientLight);
 
-	GLfloat diffuseLight[] = { intensity * 2.0, intensity * 2.0, intensity * 2.0, 1.0f };
-
+	GLfloat diffuseLight[] = { intensity * 2.0f, intensity * 2.0f, intensity * 2.0f, 1.0f };
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, diffuseLight);
 
 	GLfloat specularLight[] = { 0.5f, 0.5f, 0.5f, 1.0f };
 	glLightfv(GL_LIGHT0, GL_SPECULAR, specularLight);
 }
 
+
+
 float calculateIntensity(float time) {
-	float cycleTime = fmod(time, 30.0f); // Get the time within the 30-second cycle
-	float mappedTime = 6.0f + cycleTime * 0.4f; // Map to 6 AM to 6 PM
-	float normalizedTime = (mappedTime - 6.0f) / 12.0f; // Normalize to [0, 1]
+	float cycleTime = fmod(time, 30.0f);
+	float mappedTime = 6.0f + cycleTime * 0.4f;
+	float normalizedTime = (mappedTime - 6.0f) / 12.0f;
 
 	float sineIntensity = std::sin(DEG2RAD(normalizedTime * 180.0f));
-	return 0.05f + 0.6f * sineIntensity; // Scale to [0.1, 1.0]
+	return 0.05f + 0.6f * sineIntensity;
 }
+
 
 
 
@@ -2193,7 +2357,7 @@ void decrementRealtime() {
 
 	// Decrement real-time based on the elapsed real-time
 	if (realtime != 0)
-		realtime = 120 - static_cast<int>(elapsedSeconds);
+		realtime = 5 - static_cast<int>(elapsedSeconds);
 	else
 		realtime = 0;
 }
@@ -2225,43 +2389,51 @@ void renderBitmapString(const char* str, float x, float y) {
 
 }
 
+void drawInfoBox(int timeRemaining, int gangMembersLeft) {
+	glDisable(GL_LIGHTING);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	// Draw the box
+	glColor4f(0.0f, 0.0f, 0.0f, 0.5f);  // Semi-transparent black
+	glBegin(GL_QUADS);
+	glVertex2f(WIDTH - 310, HEIGHT - 10);
+	glVertex2f(WIDTH - 50, HEIGHT - 10);
+	glVertex2f(WIDTH - 50, HEIGHT - 90);
+	glVertex2f(WIDTH - 310, HEIGHT - 90);
+	glEnd();
+
+	// Draw the text
+	glColor3f(1.0f, 1.0f, 1.0f);  // White text
+	char buffer[100];
+	sprintf(buffer, "Time remaining: %d", timeRemaining);
+	renderBitmapString(buffer, WIDTH - 290, HEIGHT - 40);
+	sprintf(buffer, "Gang members left: %d", gangMembersLeft);
+	renderBitmapString(buffer, WIDTH - 290, HEIGHT - 80);
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glEnable(GL_LIGHTING);
+}
+
+/// //////////////////////////////////
 
 void myDisplay(void)
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	if (win) {
-		glPushMatrix();
-		glColor3f(1, 1, 1);
-		std::string winStr = "YOU WIN!! <3";
-		glPopMatrix();
-		renderBitmapString(winStr.c_str(), 200.0f, glutGet(GLUT_WINDOW_HEIGHT) - 200.0f);
-
-	}
-	if (lose) {
-		glPushMatrix();
-		glColor3f(1, 1, 1);
-		std::string winStr = "YOU LOST..</3";
-		glPopMatrix();
-		renderBitmapString(winStr.c_str(), 200.0f, glutGet(GLUT_WINDOW_HEIGHT) - 200.0f);
-	}
-	// Update real-time
-	if (!win && !lose) {
-		decrementRealtime();
-
-	}
-	if (numtargets == 5) {
-		win = true;
-		last++;
-	}
-	if ((realtime == 0) && last == 0) {
-		lose = true;
-		printf("ZZZZZZZZZZZZZZZZ1");
-		last++;
-	}
-
 	float intensity = calculateIntensity(realtime);
+
 	sunlight(intensity);
 	setupCamera();
+
+	// Render skybox
 	glPushMatrix();
 	GLUquadricObj* qobj;
 	qobj = gluNewQuadric();
@@ -2274,75 +2446,113 @@ void myDisplay(void)
 	gluDeleteQuadric(qobj);
 	glPopMatrix();
 
-	if (level == 1) {
-		setUpFirstLevel();
+	bool gameOver = false;
+
+	if (realtime <= 0 && areGangMembersRemaining()) {
+		/*if (!gameLostSoundPlayed) {
+			gamelose.play();
+			gamelose.setVolume(25);
+			gameLostSoundPlayed = true;
+		}*/
+		showGameLostScreen();
+		gameOver = true;
 	}
-
-	player.draw();
-	if (level != 1) {
-		setUpSecondLevel();
+	else if ((level == 2 && player.checkAllGangMembersDefeated())) {
+		/*if (!gamewinsoundplayed) {
+			gamewin.play();
+			gamewin.setVolume(25);
+			gamewinsoundplayed = true;
+		}*/
+		showGameWonScreen();
+		gameOver = true;
 	}
-
-	if (!level1Passed && level != 2) {
-		if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
-			level1Passed = true;
-
+	if (!gameOver) {
+		// Render game environment
+		if (level == 1 && !transitioningToLevel2) {
+			setUpFirstLevel();
+			if (numtargets == 2) {
+				// Start transition to level 2
+				numtargets == 0; 
+				transitioningToLevel2 = true;
+				transitionStartTime = std::chrono::high_resolution_clock::now();
+			}
 		}
-	}
+		else if (transitioningToLevel2) {
+			printf("testinggggggg");
+			// Calculate elapsed time
+			auto currentTime = std::chrono::high_resolution_clock::now();
+			auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - transitionStartTime).count();
 
-	glDisable(GL_TEXTURE_2D);
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	glOrtho(0, 1920, 0, 1080, -1, 1);
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	vector<char> message;
-	glColor3f(1, 1, 1);
-
-
-	for (int i = 0; i < 11; i++) {
-		message.push_back("Hits "[i]);
-	}
-	if (numtargets == -1) {
-		numtargets++;
-		message.push_back(48 + numtargets);
-		numtargets--;
-	}
-	else {
-		message.push_back(48 + numtargets);
-		addText(30, 910, GLUT_BITMAP_TIMES_ROMAN_24, message);
-
-		message.clear();
-
-		glColor3f(1, 1, 1); //level
-		for (int i = 0; i < 6; i++) {
-			message.push_back("Level "[i]);
-		}
-		message.push_back(48 + level);
-		addText(30, 970, GLUT_BITMAP_TIMES_ROMAN_24, message);
-		message.clear();
-		glColor3f(1, 1, 1); //level
-		for (int i = 0; i < 6; i++) {
-			message.push_back("Time  "[i]);
-		}
-		if (realtime < 100) {
-			message.push_back('0' + realtime / 10);
-			message.push_back('0' + realtime % 10);
+			if (elapsedTime < 4) {
+				showTransitionScreen();
+			}
+			else {
+				// Finish transition
+				transitioningToLevel2 = false;
+				level = 2; // Ensure level is properly set
+				setUpSecondLevel();
+			}
 		}
 		else {
-			message.push_back('0' + realtime / 100);
-			message.push_back('0' + (realtime % 100) / 10);
-			message.push_back('0' + realtime % 10);
-		}////
+			setUpSecondLevel();
+			int gangMembersLeft = 0;
+			for (const auto& gangMember : player.gangMembers) {
+				if (gangMember.isActive) {
+					gangMembersLeft++;
+				}
+			}
+			drawInfoBox(realtime, gangMembersLeft);
+		}
+		player.draw();
 
-		addText(30, 1030, GLUT_BITMAP_TIMES_ROMAN_24, message);
-		glEnable(GL_TEXTURE_2D);
-		glutSwapBuffers();
-		printf("" + win);
-		glFlush();
+		// Check for level completion
+		if (!level1Passed && level == 1) {
+			if (abs(player.x + 18) < 2 && abs(player.z - 17) < 2) {
+				level1Passed = true;
+			}
+		}
+
+		// Render HUD
+		glDisable(GL_LIGHTING);
+		glMatrixMode(GL_PROJECTION);
+		glPushMatrix();
+		glLoadIdentity();
+		glOrtho(0, WIDTH, 0, HEIGHT, -1, 1);
+		glMatrixMode(GL_MODELVIEW);
+		glPushMatrix();
+		glLoadIdentity();
+
+		glColor3f(1, 1, 1);
+
+		// Display hits
+		std::string hitsStr = "Hits: " + std::to_string(numtargets);
+		renderBitmapString(hitsStr.c_str(), 30, 910);
+
+		// Display level
+		std::string levelStr = "Level: " + std::to_string(level);
+		renderBitmapString(levelStr.c_str(), 30, 970);
+
+		// Display time
+		std::string timeStr = "Time: " + std::to_string(realtime);
+		renderBitmapString(timeStr.c_str(), 30, 1030);
+
+		glMatrixMode(GL_PROJECTION);
+		glPopMatrix();
+		glMatrixMode(GL_MODELVIEW);
+		glPopMatrix();
+		glEnable(GL_LIGHTING);
+
+		// Update real-time
+		if (!win && !lose) {
+			decrementRealtime();
+		}
+
+		
 	}
-}///
+	glutSwapBuffers();
+	glFlush();
+	
+}//////////////////////
 
 
 void setupCamera() {
@@ -2356,7 +2566,40 @@ void setupCamera() {
 }
 
 void main(int argc, char** argv)
-{
+{   
+	
+
+	/*if (!gamewinBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\whip.wav")) {
+		printf("cant load file");
+	}
+	else {
+		gamewin.setBuffer(gamewinBuffer);
+	}
+
+
+	if (!gameloseBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\boom.wav")) {
+		printf("cant load file");
+	}
+	else {
+		gamelose.setBuffer(gameloseBuffer);
+	}*/
+
+
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 	glutInitWindowSize(WIDTH, HEIGHT);
@@ -2383,3 +2626,6 @@ void main(int argc, char** argv)
 	glutWarpPointer(1919 / 2, 1079 / 2);
 	glutMainLoop();
 }
+
+
+
