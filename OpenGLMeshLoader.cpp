@@ -307,7 +307,7 @@ struct BigBush {
 	};
 
 	BigBush bigBushes[2] = {
-		{ -3.5, -1.2, 4 },
+		{ -3.5, -1.2, 3 },
 		{ -9, -12.3, 3 } //
 	};
 
@@ -326,6 +326,7 @@ bool isBoostActive = false;
 GLdouble boostedSpeed = 0.5;  // Speed when boost is active
 std::chrono::steady_clock::time_point boostStartTime;
 GLdouble rotAngle = 0.0;
+
 
 class GangMember {
 public:
@@ -551,6 +552,7 @@ public:
 				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
 				if (distance < 2.0) {  // Adjust this value based on your desired collision radius
 					return true;
+
 				}
 			}
 		}
@@ -566,6 +568,8 @@ public:
 			if (gangMember.isActive && gangMember.collisionState == 0) {
 				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
 				if (distance < 2.0) {
+
+
 					Vector playerPosition(x, y, z);
 					gangMember.handleCollision(playerPosition);
 					speed = 0;  // Stop the player's car
@@ -981,6 +985,15 @@ bool isPositionValid(GLdouble x, GLdouble z) {
 		GLdouble distance = sqrt(pow(x - bigBush.x, 2) + pow(z - bigBush.z, 2));
 		if (distance < bigBush.radius + 2.0) {  // A small margin to ensure distance
 			return false;
+		}
+	}
+	// Check distance from other gang members (at least 5 units away)
+	for (auto& gangMember : gangMembers) {
+		if (gangMember.isActive) {
+			GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
+			if (distance < 5.0) {  // Ensure that the new position is at least 5 units away from existing gang members
+				return false;
+			}
 		}
 	}
 
@@ -2186,7 +2199,39 @@ void renderBitmapString(const char* str, float x, float y) {
 
 }
 
+void drawInfoBox(int timeRemaining, int gangMembersLeft) {
+	glDisable(GL_LIGHTING);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
 
+	// Draw the box
+	glColor4f(0.0f, 0.0f, 0.0f, 0.5f);  // Semi-transparent black
+	glBegin(GL_QUADS);
+	glVertex2f(WIDTH - 310, HEIGHT - 10);
+	glVertex2f(WIDTH - 50, HEIGHT - 10);
+	glVertex2f(WIDTH - 50, HEIGHT - 90);
+	glVertex2f(WIDTH - 310, HEIGHT - 90);
+	glEnd();
+
+	// Draw the text
+	glColor3f(1.0f, 1.0f, 1.0f);  // White text
+	char buffer[100];
+	sprintf(buffer, "Time remaining: %d", timeRemaining);
+	renderBitmapString(buffer, WIDTH - 290, HEIGHT - 40);
+	sprintf(buffer, "Gang members left: %d", gangMembersLeft);
+	renderBitmapString(buffer, WIDTH - 290, HEIGHT - 80);
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glEnable(GL_LIGHTING);
+}
 void myDisplay(void)
 {
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -2242,6 +2287,16 @@ void myDisplay(void)
 	player.draw();
 	if (level != 1) {
 		setUpSecondLevel();
+		int gangMembersLeft = 0;
+		for (const auto& gangMember : player.gangMembers) {
+			if (gangMember.isActive) {
+				gangMembersLeft++;
+			}
+		}
+
+		drawInfoBox(realtime, gangMembersLeft);
+
+
 	}
 
 	if (!level1Passed && level != 2) {
