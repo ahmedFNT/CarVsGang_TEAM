@@ -1106,8 +1106,8 @@ void LoadAssets()
 	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
 	leve12Ground.Load("Textures/ground1.bmp");
-	tex_ground.Load("Textures/sand.bmp");
-	tex_box.Load("Textures/wood.bmp");
+	tex_ground.Load("Textures/abcpav.bmp");
+	tex_box.Load("Textures/blueplank.bmp");
 	loadBMP(&tex, "Textures/blu-sky-3.bmp", true);
 }
 
