@@ -19,7 +19,7 @@
 #include <vector>
 #include <tuple>
 #include <windows.h>
-#include <SFML/Audio.hpp>
+//#include <SFML/Audio.hpp>
 
 
 #define NOMINMAX
@@ -33,25 +33,25 @@ using namespace std;
 
 
 
-sf::SoundBuffer gamewinBuffer;
-sf::Sound gamewin;
-
-sf::SoundBuffer gameloseBuffer;
-sf::Sound gamelose;
-
-sf::SoundBuffer transitionBuffer;
-sf::Sound transition;
-
-sf::SoundBuffer powerupBuffer;
-sf::Sound powerup;
-
-sf::SoundBuffer obstacleBuffer;
-sf::Sound obstacle;
-
-
-
-bool gameLostSoundPlayed = false;
-bool gamewinsoundplayed = false;
+//sf::SoundBuffer gamewinBuffer;
+//sf::Sound gamewin;
+//
+//sf::SoundBuffer gameloseBuffer;
+//sf::Sound gamelose;
+//
+//sf::SoundBuffer transitionBuffer;
+//sf::Sound transition;
+//
+//sf::SoundBuffer powerupBuffer;
+//sf::Sound powerup;
+//
+//sf::SoundBuffer obstacleBuffer;
+//sf::Sound obstacle;
+//
+//
+//
+//bool gameLostSoundPlayed = false;
+//bool gamewinsoundplayed = false;
 
 
 
@@ -2383,20 +2383,20 @@ void myDisplay(void)
 	bool gameOver = false;
 
 	if (realtime <= 0 && areGangMembersRemaining()) {
-		if (!gameLostSoundPlayed) {
+		/*if (!gameLostSoundPlayed) {
 			gamelose.play();
 			gamelose.setVolume(25);
 			gameLostSoundPlayed = true;
-		}
+		}*/
 		showGameLostScreen();
 		gameOver = true;
 	}
 	else if ((level == 2 && player.checkAllGangMembersDefeated())) {
-		if (!gamewinsoundplayed) {
+		/*if (!gamewinsoundplayed) {
 			gamewin.play();
 			gamewin.setVolume(25);
 			gamewinsoundplayed = true;
-		}
+		}*/
 		showGameWonScreen();
 		gameOver = true;
 	}
@@ -2488,7 +2488,7 @@ void main(int argc, char** argv)
 {   
 	
 
-	if (!gamewinBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\whip.wav")) {
+	/*if (!gamewinBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\whip.wav")) {
 		printf("cant load file");
 	}
 	else {
@@ -2501,7 +2501,7 @@ void main(int argc, char** argv)
 	}
 	else {
 		gamelose.setBuffer(gameloseBuffer);
-	}
+	}*/
 
 
 	
