@@ -144,6 +144,8 @@ GLTexture tex_box;
 GLTexture tex_icecube;
 GLTexture doorTex2;
 GLTexture tex_bush;
+
+
 int numtargets = 0;
 
 bool allGangMembersDefeated = false;
@@ -519,7 +521,7 @@ class Player
 public:
 	GLdouble x, y, z, r;
 	GLdouble speed = 0.0;
-	GLdouble topspeed = 0.7;
+	GLdouble topspeed = 0.45;
 	GLdouble maxSpeed = 0.31; // Increased from 0.2
 	GLdouble acceleration = 0.01; // Increased from 0.01
 	GLdouble deceleration = 0.01; // Increased from 0.02
@@ -815,7 +817,6 @@ public:
 		glLightfv(light, GL_AMBIENT, ambient);
 		glLightfv(light, GL_DIFFUSE, diffuse);
 		glLightfv(light, GL_SPECULAR, specular);
-
 		glLightf(light, GL_SPOT_CUTOFF, 30.0f); // 30-degree cone
 		glLightf(light, GL_SPOT_EXPONENT, 20.0f); // Focus intensity
 	}
@@ -893,6 +894,7 @@ public:
 
 
 
+
 	void draw() {
 		glPushMatrix();
 		glTranslated(x, 0, z);
@@ -955,6 +957,29 @@ public:
 		GLdouble l; GLdouble w;
 
 		if (level == 1) {
+			std::vector<std::pair<GLdouble, GLdouble>> box = {
+				{2.5,0},{-10,1},{-4,2},{-22.5,0},{-25.5,1},{-32,0}
+			};
+			for (const auto& boxs :box ) {
+				GLdouble boxx = boxs.first;
+				GLdouble boxy = boxs.second;
+
+
+				if (abs(boxx - x) <= square(1.5) && abs(boxy - z) <= square(1.5)) {
+					GLdouble dirX = (boxx - x);
+					GLdouble dirZ = (boxy - z);
+
+
+					if (boxx + 2 / 2.0 > x && x > boxx - 0.5 / 2.0) {
+						return (dirZ >= 0) ? 4 : 1;
+					}
+
+					else if (boxy + 0.5 / 2.0 > z && z > boxy - 0.5 / 2.0) {
+						return (dirX >= 0) ? 2 : 1;
+					}
+				}
+			}
+
 			std::vector<std::pair<GLdouble, GLdouble>> walls = {
 
 			 {-36, -12},
@@ -1040,14 +1065,8 @@ public:
 					}
 				}
 			}
-
-
-
 		}
-		
-
-
-
+	
 		return 0;
 	}
 
@@ -1181,7 +1200,7 @@ public:
 	void draw() {
 		if (active) {
 			glPushMatrix();
-			glTranslatef(0, 0.9, 0);
+			glTranslatef(-4, 0.9, 15);
 			glScalef(0.25f, 0.9f, 0.25f);
 			glRotatef(rotation, 0, 1, 0);
 			nitro.Draw(); // Assuming this is a valid model
@@ -1196,7 +1215,7 @@ public:
 		return false; // Not collected
 	}
 };
-PowerUp powerUp(Vector(0, 0.9, 0)); // Match with the drawn position
+PowerUp powerUp(Vector(-4, 0.9, 15)); // Match with the drawn position
 float originalSpeed = player.speed; // Store original speed
 bool speedBoostActive = false; // Flag for speed boost
 std::chrono::steady_clock::time_point speedBoostStartTime;
@@ -1235,7 +1254,7 @@ public:
 		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(1)) {
 			pos = Vector(pos.x, pos.y, pos.z + 2);  // Move "picked up" item below the ground
 			if (hit) {
-				pos = Vector(pos.x, -100, pos.z + 2);
+				pos = Vector(pos.x, -50, pos.z + 2);
 			}
 			else {
 				numtargets += 1;
@@ -1250,11 +1269,8 @@ public:
 
 
 
-targett target1 = targett(Vector(5, 2, 5), 0, false),
-target2 = targett(Vector(0, 2, 0), 0, false),
-target3 = targett(Vector(10, 2, 11), 0, false),
-target4 = targett(Vector(10, 2, -11), 0, false),
-target5 = targett(Vector(10, 2, 7), 0, false);
+targett target1 = targett(Vector(-4, 2, 13), 0, false),
+target2 = targett(Vector(-30, 2, 0), 0, false);
 
 
 
@@ -1371,7 +1387,7 @@ void updatee() {
 	if (speedBoostActive) {
 		auto currentTime = std::chrono::steady_clock::now();
 		auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - speedBoostStartTime).count();
-		if (elapsedTime > 5) { // 5 seconds of speed boost
+		if (elapsedTime > 3) { 
 			player.speed = originalSpeed; // Revert back to original speed
 			speedBoostActive = false; // Deactivate speed boost
 		}
@@ -1433,13 +1449,6 @@ void setUpFirstLevel() {
 	glBindTexture(GL_TEXTURE_2D, tex);
 	glPopMatrix();
 	RenderGround();
-
-	/*glPushMatrix();
-	glTranslatef(0, 0.9, 0);
-	glScalef(0.25f, 0.9f, 0.25f);
-	glRotatef(rotation, 0, 1, 0);
-	nitro.Draw();
-	glPopMatrix();*/
 
 
 	powerUp.draw();
@@ -1567,14 +1576,49 @@ void setUpFirstLevel() {
 
 
 	glPushMatrix();
-	glTranslatef(2, 0, 0);
+	glTranslatef(2.5, 0, 0);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-10, 0, 1);
 	glScalef(2.0f, 5.0f, 2.0f);
 	glRotatef(rotation, 0, 1, 0);
 	drawBox();
 	glPopMatrix();
 
 
+	glPushMatrix();
+	glTranslatef(-4, 0, 2);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
 
+
+	glPushMatrix();
+	glTranslatef(-22.5, 0, 0);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+
+	glPushMatrix();
+	glTranslatef(-25.5, 0, 1);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
+
+
+	glPushMatrix();
+	glTranslatef(-32, 0, 0);
+	glScalef(2.0f, 5.0f, 2.0f);
+	glRotatef(rotation, 0, 1, 0);
+	drawBox();
+	glPopMatrix();
 
 
 
@@ -2029,12 +2073,7 @@ void setUpFirstLevel() {
 	target1.pickUp();
 	target2.draw();
 	target2.pickUp();
-	target3.draw();
-	target3.pickUp();
-	target4.draw();
-	target4.pickUp();
-	target5.draw();
-	target5.pickUp();
+	
 	gameReady = true;
 
 	glDisable(GL_TEXTURE_2D);
