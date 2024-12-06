@@ -6,7 +6,6 @@
 #include <math.h>
 #include <iostream>
 #include <string>
-#include<string.h>
 #include <stdlib.h>
 #include <time.h>
 #include <Windows.h>
@@ -20,6 +19,7 @@
 #include <vector>
 #include <tuple>
 #include <windows.h>
+
 
 
 
@@ -323,10 +323,73 @@ FuelCan fuelCans[] = {
 };
 // Boost related variables
 bool isBoostActive = false;
-GLdouble boostedSpeed = 1.0;  // Speed when boost is active
+GLdouble boostedSpeed = 0.5;  // Speed when boost is active
 std::chrono::steady_clock::time_point boostStartTime;
 GLdouble rotAngle = 0.0;
 
+class GangMember {
+public:
+	GLdouble x, z;
+	bool isActive;
+	int collisionState;
+	float rotationAngle;
+	Vector collisionDirection;
+	std::chrono::steady_clock::time_point collisionTime;
+
+	GangMember(GLdouble _x, GLdouble _z)
+		: x(_x), z(_z), isActive(true), collisionState(0), rotationAngle(0), collisionDirection(0, 0, 0) {}
+
+	void draw() {
+		if (isActive) {
+			glPushMatrix();
+			glTranslated(x, 0, z);
+
+			if (collisionState > 0) {
+				// Move back based on collision direction
+				glTranslated(
+					collisionDirection.x * 3,
+					0,
+					collisionDirection.z * 3
+				);
+
+				// Rotate to fall down
+				glRotatef(rotationAngle, collisionDirection.z, 0, collisionDirection.x);
+			}
+
+			glScaled(0.05, 0.05, 0.05);
+			glRotatef(90, 1, 0, 0);
+			model_CJ.Draw();
+			glPopMatrix();
+		}
+	}
+
+	void handleCollision(const Vector& playerPosition) {
+		if (collisionState == 0) {
+			collisionState = 1;
+			collisionTime = std::chrono::steady_clock::now();
+
+			// Calculate collision direction
+			collisionDirection = Vector(x - playerPosition.x, 0, z - playerPosition.z);
+			collisionDirection = unitVector(collisionDirection);
+		}
+	}
+
+	void update() {
+		if (collisionState > 0) {
+			auto currentTime = std::chrono::steady_clock::now();
+			auto elapsedTime = std::chrono::duration_cast<std::chrono::milliseconds>(currentTime - collisionTime).count();
+
+			if (elapsedTime < 1000) {
+				// During the first second, rotate the character
+				rotationAngle = (elapsedTime / 1000.0f) * 90.0f;
+			}
+			else if (elapsedTime >= 1000) {
+				// After 1 second, make the character disappear
+				isActive = false;
+			}
+		}
+	}
+};
 
 class Player
 {
@@ -334,13 +397,15 @@ public:
 	GLdouble x, y, z, r;
 	GLdouble speed = 0.0;
 	GLdouble topspeed = 0.7;
-	GLdouble maxSpeed = 0.3; // Increased from 0.2
+	GLdouble maxSpeed = 0.31; // Increased from 0.2
 	GLdouble acceleration = 0.01; // Increased from 0.01
 	GLdouble deceleration = 0.01; // Increased from 0.02
 	GLdouble turnSpeed = 5.0; // Increased from 2.0
 
 	Camera camera;
 	bool isFirstPerson = true;
+	std::vector<GangMember> gangMembers;
+	
 
 	Player(GLdouble _x, GLdouble _y, GLdouble _z, GLdouble _r) {
 		x = _x;
@@ -478,9 +543,37 @@ public:
 		z -= adjustment * sin(DEG2RAD(-r));
 	}
 	/////////////////////////////////////////////////////////////////////
+	
+
+	bool isCollidingWithGangMember() {
+		for (const auto& gangMember : gangMembers) {
+			if (gangMember.isActive && gangMember.collisionState == 0) {
+				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
+				if (distance < 2.0) {  // Adjust this value based on your desired collision radius
+					return true;
+				}
+			}
+		}
+		return false;
+	}
 
 
 
+
+	// Update the Player class's handleGangMemberCollision method
+	void Player::handleGangMemberCollision() {
+		for (auto& gangMember : gangMembers) {
+			if (gangMember.isActive && gangMember.collisionState == 0) {
+				GLdouble distance = sqrt(pow(x - gangMember.x, 2) + pow(z - gangMember.z, 2));
+				if (distance < 2.0) {
+					Vector playerPosition(x, y, z);
+					gangMember.handleCollision(playerPosition);
+					speed = 0;  // Stop the player's car
+					break;  // Exit after handling the first collision
+				}
+			}
+		}
+	}
 
 
 
@@ -518,6 +611,9 @@ public:
 		}
 		else if (isCollidingWithBigBushes() && level == 2) {
 			handleBigBushCollision();
+		}
+		else if (isCollidingWithGangMember() && level == 2) {
+			handleGangMemberCollision();
 		}
 		else if (dir != 0) {
 			handleCollision(dir);
@@ -831,25 +927,7 @@ Player player = Player(-3, 2.35, -20, -90);
 
 // Assuming GangMember class definition exists, and a method for rendering
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-class GangMember {
-public:
-	GLdouble x, z;
 
-	// Constructor
-	GangMember(GLdouble _x, GLdouble _z) : x(_x), z(_z) {}
-
-	// Method to render the model at the specified position
-	void draw() {
-		// Assuming model_CJ is loaded and drawn here at (x, z) coordinates
-		glPushMatrix();
-		glTranslated(x, 0, z);
-		glScaled(0.05, 0.05, 0.05);
-		glRotatef(90, 1, 0, 0);	
-		model_CJ.Draw();
-		// Insert the code to draw the model (model_CJ) here
-		glPopMatrix();
-	}
-};
 
 // List to store the gang members
 GangMember gangMembers[4] = {
@@ -912,23 +990,19 @@ bool isPositionValid(GLdouble x, GLdouble z) {
 // Function to randomly spawn gang members
 void spawnGangMembers() {
 	srand(time(0));  // Initialize random seed
-	int gangMemberCount = 0;
+	player.gangMembers.clear();  // Clear existing gang members
 
-	while (gangMemberCount < 4) {
-		// Generate random x and z within the range [-30, 30]
-		GLdouble randX = (rand() % 61) - 30;  // Random value between -30 and 30
-		GLdouble randZ = (rand() % 61) - 30;  // Random value between -30 and 30
+	for (int i = 0; i < 4; ++i) {
+		GLdouble randX, randZ;
+		do {
+			randX = (rand() % 61) - 30;  // Random value between -30 and 30
+			randZ = (rand() % 61) - 30;  // Random value between -30 and 30
+		} while (!isPositionValid(randX, randZ));
 
-		// Check if the generated position is valid
-		if (isPositionValid(randX, randZ)) {
-			// If valid, place the gang member here
-			gangMembers[gangMemberCount] = GangMember(randX, randZ);// Replace "model_CJ" with your model
-			  // Draw the gang member
-			gangMemberCount++;  // Increment the count of placed gang members
-		}
-		gangMembers[gangMemberCount].draw();
+		player.gangMembers.emplace_back(randX, randZ);
 	}
 }
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -1942,11 +2016,11 @@ void setUpSecondLevel() {
 		spawnGangMembers();
 		spawnedAlready = true;
 	}
-	gangMembers[0].draw();
-	gangMembers[1].draw();
-	gangMembers[2].draw();
-	gangMembers[3].draw();
-	/////////////////////////////////
+	for (auto& gangMember : player.gangMembers) {
+		gangMember.update();
+		gangMember.draw();
+	}
+	
 
 
 	// Draw house Model
