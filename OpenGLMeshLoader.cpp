@@ -271,6 +271,17 @@ Camera cam;
 std::chrono::steady_clock::time_point ringStartTime;
 
 
+// Modify the structure of Trees
+struct Tree {
+	GLdouble x, z, radius;
+};
+
+// List of trees in the level with positions and radius
+Tree trees[] = {
+	{ 25, 30, 1.5 }, { -30, -30, 1.5 }, { -30, 21, 1.5 }, { 30, -30, 1.5 },
+	{ 5, -30, 1.5 }, { 30, 0, 1.5 }, { 0, 25, 1.5 }, { -30, 0, 1.5 },
+	{ 7, 8, 1.5 }, { -7, 8, 1.5 }, { 10, -8, 1.5 }, { -15, -16, 1.5 }
+};
 // Modify the structure of Bushes
 struct Bush {
 	GLdouble x, z, radius;
@@ -291,6 +302,16 @@ Bush bushes[10] = {
 	{ -7, -18, 1.5, true }  // New Bush 10 (Randomized)
 };
 
+struct BigBush {
+		GLdouble x, z, radius;
+	};
+
+	BigBush bigBushes[2] = {
+		{ -3.5, -1.2, 4 },
+		{ -9, -12.3, 3 } //
+	};
+
+
 struct FuelCan {
 	GLdouble x, z, radius;
 	bool isActive;  // To track whether the fuel can is still active or has been collected
@@ -305,7 +326,6 @@ bool isBoostActive = false;
 GLdouble boostedSpeed = 1.0;  // Speed when boost is active
 std::chrono::steady_clock::time_point boostStartTime;
 GLdouble rotAngle = 0.0;
-
 
 
 class Player
@@ -355,16 +375,7 @@ public:
 	// New method to check if the player collides with any tree
 	bool isCollidingWithTrees() {
 		// Define tree positions and radii
-		struct Tree {
-			GLdouble x, z, radius;
-		};
-
-		// List of trees in the level with positions and radius
-		Tree trees[] = {
-			{ 25, 30, 1.5 }, { -30, -30, 1.5 }, { -30, 21, 1.5 }, { 30, -30, 1.5 },
-			{ 5, -30, 1.5 }, { 30, 0, 1.5 }, { 0, 25, 1.5 }, { -30, 0, 1.5 },
-			{ 7, 8, 1.5 }, { -7, 8, 1.5 }, { 10, -8, 1.5 }, { -15, -16, 1.5 }
-		};
+		
 
 		// Check if player's position is within any of the tree's collision radius
 		for (auto& tree : trees) {
@@ -449,15 +460,7 @@ public:
 
 
 	////////////////////////////////////////////////////////////
-	struct BigBush {
-		GLdouble x, z, radius;
-	};
-
-	BigBush bigBushes[2] = {
-		{ -3.5, -1.2, 4 },
-		{ -9, -12.3, 3 } //
-	};
-
+	
 	bool isCollidingWithBigBushes() {
 		for (auto& bush : bigBushes) {
 			GLdouble distance = sqrt(pow(x - bush.x, 2) + pow(z - bush.z, 2));
@@ -823,6 +826,134 @@ public:
 
 
 Player player = Player(-3, 2.35, -20, -90);
+
+
+
+// Assuming GangMember class definition exists, and a method for rendering
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+class GangMember {
+public:
+	GLdouble x, z;
+
+	// Constructor
+	GangMember(GLdouble _x, GLdouble _z) : x(_x), z(_z) {}
+
+	// Method to render the model at the specified position
+	void draw() {
+		// Assuming model_CJ is loaded and drawn here at (x, z) coordinates
+		glPushMatrix();
+		glTranslated(x, 0, z);
+		glScaled(0.05, 0.05, 0.05);
+		glRotatef(90, 1, 0, 0);	
+		model_CJ.Draw();
+		// Insert the code to draw the model (model_CJ) here
+		glPopMatrix();
+	}
+};
+
+// List to store the gang members
+GangMember gangMembers[4] = {
+	GangMember(0.0, 0.0),
+	GangMember(0.0, 0.0),
+	GangMember(0.0, 0.0),
+	GangMember(0.0, 0.0)
+};
+
+// Function to check if a position is too close to any existing object (bushes, trees, fuel cans)
+bool isPositionValid(GLdouble x, GLdouble z) {
+	
+	// Define the house boundaries (adjust as needed based on your house model)
+	GLdouble houseMinX = -13, houseMaxX = 2.5; // Example X boundaries of the house
+	GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house
+
+	// Check if the position collides with the house
+	if (x >= houseMinX && x <= houseMaxX && z >= houseMinZ && z <= houseMaxZ) {
+		return false; // Position is invalid because it collides with the house
+	}
+
+	
+	// Check distance from bushes
+	for (auto& bush : bushes) {
+		if (bush.isActive) {
+			GLdouble distance = sqrt(pow(x - bush.x, 2) + pow(z - bush.z, 2));
+			if (distance < bush.radius + 2.0) {  // A small margin to ensure distance
+				return false;
+			}
+		}
+	}
+
+	// Check distance from trees
+	for (auto& tree : trees) {
+		GLdouble distance = sqrt(pow(x - tree.x, 2) + pow(z - tree.z, 2));
+		if (distance < tree.radius + 2.0) {  // A small margin to ensure distance
+			return false;
+		}
+	}
+
+	// Check distance from fuel cans
+	for (auto& fuelCan : fuelCans) {
+		GLdouble distance = sqrt(pow(x - fuelCan.x, 2) + pow(z - fuelCan.z, 2));
+		if (distance < fuelCan.radius + 2.0) {  // A small margin to ensure distance
+			return false;
+		}
+	}
+
+	// Check distance from big bushes
+	for (auto& bigBush : bigBushes) {
+		GLdouble distance = sqrt(pow(x - bigBush.x, 2) + pow(z - bigBush.z, 2));
+		if (distance < bigBush.radius + 2.0) {  // A small margin to ensure distance
+			return false;
+		}
+	}
+
+	return true;  // Position is valid
+}
+
+// Function to randomly spawn gang members
+void spawnGangMembers() {
+	srand(time(0));  // Initialize random seed
+	int gangMemberCount = 0;
+
+	while (gangMemberCount < 4) {
+		// Generate random x and z within the range [-30, 30]
+		GLdouble randX = (rand() % 61) - 30;  // Random value between -30 and 30
+		GLdouble randZ = (rand() % 61) - 30;  // Random value between -30 and 30
+
+		// Check if the generated position is valid
+		if (isPositionValid(randX, randZ)) {
+			// If valid, place the gang member here
+			gangMembers[gangMemberCount] = GangMember(randX, randZ);// Replace "model_CJ" with your model
+			  // Draw the gang member
+			gangMemberCount++;  // Increment the count of placed gang members
+		}
+		gangMembers[gangMemberCount].draw();
+	}
+}
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class PowerUp {
@@ -1673,7 +1804,7 @@ void refresh(int) { // 100 frames per second
 	glutTimerFunc(20, refresh, 0);
 }
 
-
+bool spawnedAlready = false;
 void setUpSecondLevel() {
 	glEnable(GL_TEXTURE_2D);
 	glBindTexture(GL_TEXTURE_2D, tex);
@@ -1806,19 +1937,16 @@ void setUpSecondLevel() {
 	glScalef(0.04, 0.1, 0.04);
 	model_Bigbush.Draw();
 	glPopMatrix();
-
-
-
-
-	//CJ man!!!
-	glPushMatrix();
-	glTranslatef(0, 0, 0);
-	glRotatef(90, 1, 0, 0);
-	glScalef(0.05, 0.05, 0.05);
-	model_CJ.Draw();
-	glPopMatrix();
-
-
+	//////////////////////////////////
+	if (!spawnedAlready) {
+		spawnGangMembers();
+		spawnedAlready = true;
+	}
+	gangMembers[0].draw();
+	gangMembers[1].draw();
+	gangMembers[2].draw();
+	gangMembers[3].draw();
+	/////////////////////////////////
 
 
 	// Draw house Model
