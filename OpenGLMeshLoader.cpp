@@ -114,6 +114,7 @@ Model_3DS model_tree;
 Model_3DS model_tree1;
 Model_3DS model_bush;
 Model_3DS model_Bigbush;
+Model_3DS fuel;
 
 Model_3DS model_CJ;
 // Textures
@@ -143,8 +144,6 @@ void drawBitmapText(string s, float x, float y, float z) {
 		glutBitmapCharacter(GLUT_BITMAP_TIMES_ROMAN_24, s.at(i));
 	}
 }
-
-
 
 class Vector
 {
@@ -215,10 +214,6 @@ GLdouble getDistanceFromCenter(GLdouble x, GLdouble y, GLdouble z, Vector v2) {
 	return (square(x - v2.x) + square(y - v2.y) + square(z - v2.z));
 }
 
-
-
-
-
 class Camera {
 public:
 	Vector Eye, At, Up;
@@ -276,6 +271,40 @@ Camera cam;
 std::chrono::steady_clock::time_point ringStartTime;
 
 
+// Modify the structure of Bushes
+struct Bush {
+	GLdouble x, z, radius;
+	bool isActive;  // To track if the bush is still active
+};
+// List of bushes with positions, radius, and activation state
+Bush bushes[10] = {
+	{ 16, 7, 1.5, true },  // Bush 1
+	{ -16, 7, 1.5, true }, // Bush 2
+	{ 16, -7, 1.5, true },   // Bush 3
+	{ -16, -7, 1.5, true },  // Bush 4
+
+	{ -25, 22, 1.5, true }, // New Bush 5 (Randomized)
+	{ 22, -20, 1.5, true }, // New Bush 6 (Randomized)
+	{ 10, -17, 1.5, true }, // New Bush 7 (Randomized)
+	{ -8, 18, 1.5, true },  // New Bush 8 (Randomized)
+	{ 13, 16, 1.5, true },  // New Bush 9 (Randomized)
+	{ -7, -18, 1.5, true }  // New Bush 10 (Randomized)
+};
+
+struct FuelCan {
+	GLdouble x, z, radius;
+	bool isActive;  // To track whether the fuel can is still active or has been collected
+};
+
+FuelCan fuelCans[] = {
+	{ -17, 17, 1.5, true }, // First fuel can
+	{ 17, -17, 1.5, true }  // Second fuel can
+};
+// Boost related variables
+bool isBoostActive = false;
+GLdouble boostedSpeed = 1.0;  // Speed when boost is active
+std::chrono::steady_clock::time_point boostStartTime;
+GLdouble rotAngle = 0.0;
 
 
 
@@ -299,10 +328,11 @@ public:
 		z = _z;
 		r = _r;
 	}
+
 	bool isCollidingWithHouse() {
 		// Define the house boundaries (adjust as needed based on your house model)
 
-		GLdouble houseMinX = -13, houseMaxX = 3; // Example X boundaries of the house   X os the front and back og houise
+		GLdouble houseMinX = -13, houseMaxX = 2.5; // Example X boundaries of the house   X os the front and back og houise
 		GLdouble houseMinZ = -12.5, houseMaxZ = 1.5; // Example Z boundaries of the house   Z is the left and right of the house that has doors
         
 		// Check if player's position is within the house boundaries
@@ -356,11 +386,85 @@ public:
 		x -= adjustment * cos(DEG2RAD(-r));
 		z -= adjustment * sin(DEG2RAD(-r));
 	}
+	
+	// Check if player is colliding with any bush
+	bool isCollidingWithBushes() {
+		for (auto& bush : bushes) {
+			if (bush.isActive) {  // Only check active bushes
+				GLdouble distance = sqrt(pow(x - bush.x, 2) + pow(z - bush.z, 2));
+				if (distance < bush.radius) {
+					return true;  // Player is colliding with a bush
+				}
+			}
+		}
+		return false;
+	}
+
+	// Handle the bush collision
+	// Handle collision with bushes
+	void handleBushCollision() {
+		// Stop movement and slow down the player
+		speed = (std::max)(speed - (speed/2), 0.0);  // Slow down but don't go below 0
+
+		// Deactivate the bush (disappear)
+		for (auto& bush : bushes) {
+			GLdouble distance = sqrt(pow(x - bush.x, 2) + pow(z - bush.z, 2));
+			if (distance < bush.radius) {
+				bush.isActive = false;  // Mark bush as inactive
+				break;  // Exit after finding the first collision
+			}
+		}
+	}
+
+	// Check if player is colliding with any fuel can
+	bool isCollidingWithFuel() {
+		for (auto& fuelCan : fuelCans) {
+			if (fuelCan.isActive) {  // Only check active fuel cans
+				GLdouble distance = sqrt(pow(x - fuelCan.x, 2) + pow(z - fuelCan.z, 2));
+				if (distance < fuelCan.radius) {
+					return true;  // Player is colliding with a fuel can
+				}
+			}
+		}
+		return false;
+	}
+	void startBoost() {
+		isBoostActive = true;
+		boostStartTime = std::chrono::steady_clock::now();  // Record the time when boost starts
+	}
+
+	void handleFuelCollision() {
+		// Deactivate the fuel can (it disappears)
+		for (auto& fuelCan : fuelCans) {
+			GLdouble distance = sqrt(pow(x - fuelCan.x, 2) + pow(z - fuelCan.z, 2));
+			if (distance < fuelCan.radius && fuelCan.isActive) {
+				fuelCan.isActive = false;  // Mark the fuel can as collected
+				startBoost();  // Start the speed boost
+				break;  // Exit after finding the first collision
+			}
+		}
+	}
+
 
 
 
 	void update() {
 
+		// Check if boost time has elapsed
+		if (isBoostActive) {
+			auto currentTime = std::chrono::steady_clock::now();
+			auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - boostStartTime).count();
+
+			if (elapsedTime >= 3) {  // Boost lasts for 3 seconds
+				isBoostActive = false;  // End the boost
+				speed = maxSpeed;  // Reset speed back to normal
+			}
+		}
+		// Apply boost speed if boost is active
+		if (isBoostActive) {
+			speed = boostedSpeed;  // Apply boosted speed during the boost period
+		}
+		
 		GLdouble dir = isInWall();
 
 		if (isCollidingWithHouse() && level == 2) {
@@ -368,6 +472,12 @@ public:
 		}
 		else if (isCollidingWithTrees() && level == 2) {
 			handleTreeCollision();
+		}
+		else if (isCollidingWithBushes() && level == 2) {
+			handleBushCollision();
+		}
+		else if (isCollidingWithFuel() && level == 2) {
+			handleFuelCollision();
 		}
 		else if (dir != 0) {
 			handleCollision(dir);
@@ -388,6 +498,8 @@ public:
 
 		updateCamera();
 	}
+
+
 	void updateHeadlights() {
 		// Calculate headlight positions
 		float offsetForward = 1.5f;
@@ -800,10 +912,6 @@ void drawBox() {
 	glDisable(GL_TEXTURE_2D);
 };
 
-
-
-
-
 void LoadAssets()
 {
 	//model_1.Load("Models/Jeep/Jeep_Renegade_2016.3ds");
@@ -822,7 +930,9 @@ void LoadAssets()
 	model_bush.Load("Models/bush/Bush2.3ds");
 	model_Bigbush.Load("Models/bush/Bush 2 N131014.3DS");
 	model_CJ.Load("Models/tree/cj.3ds");
+	fuel.Load("Models/fuel/jerrycan.3DS");
 	car.Load("Models/car/car2.3ds");
+
 	// Loading texture files
 	//tex_bush.Load("Models/bush/bush_text.bmp");
 	tex_ground.Load("Textures/ground.bmp");
@@ -1617,91 +1727,32 @@ void setUpSecondLevel() {
 	glPopMatrix();
 
 
+	// Draw Bush Models
+	for (auto& bush : bushes) {
+		if (bush.isActive) {  // Only draw active bushes
+			glPushMatrix();
+			glTranslatef(bush.x, 0.3, bush.z);
+			glScalef(0.001, 0.0025, 0.001);
+			glScalef(0.5, 0.5, 0.5);
+			model_bush.Draw();
+			glPopMatrix();
+		}
+	}
+	rotAngle += 5;
+	
+	for (auto& fuelCan : fuelCans) {
+		if (fuelCan.isActive) {
+			glPushMatrix();
+			glTranslatef(fuelCan.x, 0, fuelCan.z);
+			glScalef(0.02, 0.02, 0.02);
+			glRotatef(rotAngle, 0, 1, 0);
+			fuel.Draw();  // Draw the fuel can
+			glPopMatrix();
+		}
+	}
+	
 
-
-
-	// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(8.6, 0.3, 13);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-16.6, 0.3, -11);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(16.6, 0.3, -11);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(16.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-16.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(4.6, 0.3, 23);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-4.6, 0.3, 21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-24.6, 0.3, 21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-2.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
-
-	//// Draw Bush Model
-	glPushMatrix();
-	glTranslatef(-12.6, 0.3, -21);
-	glScalef(0.001, 0.0025, 0.001);
-	glScalef(0.5, 0.5, 0.5);
-	model_bush.Draw();
-	glPopMatrix();
+	
 
 	//// Draw  Big Bush Model
 	glPushMatrix();
