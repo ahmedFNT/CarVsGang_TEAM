@@ -129,6 +129,8 @@ int numtargets = 0;
 bool allGangMembersDefeated = false;
 
 
+bool transitioningToLevel2 = false;
+std::chrono::time_point<std::chrono::high_resolution_clock> transitionStartTime;
 
 
 //================================================================================================//
@@ -368,6 +370,30 @@ void showGameWonScreen() {
 	glEnable(GL_DEPTH_TEST);
 }
 
+void showTransitionScreen() {
+	glDisable(GL_LIGHTING);
+	glDisable(GL_DEPTH_TEST);
+
+	glClearColor(0.0f, 0.6f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	gluOrtho2D(0, WIDTH, 0, HEIGHT);
+
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+
+	glColor3f(1.0f, 1.0f, 1.0f);  // Set text color to white
+	renderText(WIDTH / 2 - 100, HEIGHT / 2, "Now to level 2!");
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+
+	glEnable(GL_LIGHTING);
+	glEnable(GL_DEPTH_TEST);
+}
 void showGameLostScreen() {
 	
 
@@ -1187,15 +1213,18 @@ public:
 
 	void pickUp() {
 		// Check if the player is close enough to collect the target
-		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(4)) {
+		if (getDistanceFromCenter(player.x, player.y, player.z, pos) < square(1)) {
 			pos = Vector(pos.x, pos.y, pos.z + 2);  // Move "picked up" item below the ground
 			if (hit) {
 				pos = Vector(pos.x, -100, pos.z + 2);
 			}
+			else {
+				numtargets += 1;
+			}
 			hit = true;
-			numtargets += 1;
 			collectedBullet = true;
 			displayRing = true;        // Trigger ring display
+
 		}
 	}
 };
@@ -1258,7 +1287,7 @@ void drawBox() {
 bool areGangMembersRemaining() {
 	if (level == 1) {
 		// In level 1, check if all targets have been hit
-		return numtargets < 5;
+		return numtargets < 2;
 	}
 	else if (level == 2) {
 		// In level 2, check if any gang members are still active
@@ -2336,8 +2365,6 @@ void drawInfoBox(int timeRemaining, int gangMembersLeft) {
 	glEnable(GL_LIGHTING);
 }
 
-
-
 /// //////////////////////////////////
 
 void myDisplay(void)
@@ -2373,26 +2400,41 @@ void myDisplay(void)
 	}
 	if (!gameOver) {
 		// Render game environment
-		if (level == 1) {
+		if (level == 1 && !transitioningToLevel2) {
 			setUpFirstLevel();
+			if (numtargets == 2) {
+				// Start transition to level 2
+				numtargets == 0; 
+				transitioningToLevel2 = true;
+				transitionStartTime = std::chrono::high_resolution_clock::now();
+			}
+		}
+		else if (transitioningToLevel2) {
+			printf("testinggggggg");
+			// Calculate elapsed time
+			auto currentTime = std::chrono::high_resolution_clock::now();
+			auto elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(currentTime - transitionStartTime).count();
 
-
-
-
+			if (elapsedTime < 4) {
+				showTransitionScreen();
+			}
+			else {
+				// Finish transition
+				transitioningToLevel2 = false;
+				level = 2; // Ensure level is properly set
+				setUpSecondLevel();
+			}
 		}
 		else {
-			
-				setUpSecondLevel();
-				int gangMembersLeft = 0;
-				for (const auto& gangMember : player.gangMembers) {
-					if (gangMember.isActive) {
-						gangMembersLeft++;
-					}
+			setUpSecondLevel();
+			int gangMembersLeft = 0;
+			for (const auto& gangMember : player.gangMembers) {
+				if (gangMember.isActive) {
+					gangMembersLeft++;
 				}
-				drawInfoBox(realtime, gangMembersLeft);
-			
+			}
+			drawInfoBox(realtime, gangMembersLeft);
 		}
-
 		player.draw();
 
 		// Check for level completion
