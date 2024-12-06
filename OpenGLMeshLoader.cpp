@@ -19,8 +19,7 @@
 #include <vector>
 #include <tuple>
 #include <windows.h>
-
-
+#include <SFML/Audio.hpp>
 
 
 #define NOMINMAX
@@ -28,11 +27,32 @@
 
 
 
-
-
 using namespace std;
 #define GLUT_KEY_ESCAPE 27
 #define DEG2RAD(a) (a * 0.0174532925)
+
+
+
+sf::SoundBuffer gamewinBuffer;
+sf::Sound gamewin;
+
+sf::SoundBuffer gameloseBuffer;
+sf::Sound gamelose;
+
+sf::SoundBuffer transitionBuffer;
+sf::Sound transition;
+
+sf::SoundBuffer powerupBuffer;
+sf::Sound powerup;
+
+sf::SoundBuffer obstacleBuffer;
+sf::Sound obstacle;
+
+
+
+bool gameLostSoundPlayed = false;
+bool gamewinsoundplayed = false;
+
 
 
 
@@ -91,7 +111,7 @@ GLdouble fovy = 45.0;
 GLdouble aspectRatio = (GLdouble)WIDTH / (GLdouble)HEIGHT;
 GLdouble zNear = 0.1;
 GLdouble zFar = 200;
-int realtime = 60;
+int realtime = 5;
 float rotation = 0.0f;
 // Model Variables
 
@@ -369,7 +389,6 @@ void showGameWonScreen() {
 }
 
 void showGameLostScreen() {
-	
 
 	glDisable(GL_LIGHTING);
 	glDisable(GL_DEPTH_TEST);
@@ -2270,7 +2289,7 @@ void decrementRealtime() {
 
 	// Decrement real-time based on the elapsed real-time
 	if (realtime != 0)
-		realtime = 60 - static_cast<int>(elapsedSeconds);
+		realtime = 5 - static_cast<int>(elapsedSeconds);
 	else
 		realtime = 0;
 }
@@ -2364,10 +2383,20 @@ void myDisplay(void)
 	bool gameOver = false;
 
 	if (realtime <= 0 && areGangMembersRemaining()) {
+		if (!gameLostSoundPlayed) {
+			gamelose.play();
+			gamelose.setVolume(25);
+			gameLostSoundPlayed = true;
+		}
 		showGameLostScreen();
 		gameOver = true;
 	}
 	else if ((level == 2 && player.checkAllGangMembersDefeated())) {
+		if (!gamewinsoundplayed) {
+			gamewin.play();
+			gamewin.setVolume(25);
+			gamewinsoundplayed = true;
+		}
 		showGameWonScreen();
 		gameOver = true;
 	}
@@ -2456,7 +2485,40 @@ void setupCamera() {
 }
 
 void main(int argc, char** argv)
-{
+{   
+	
+
+	if (!gamewinBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\whip.wav")) {
+		printf("cant load file");
+	}
+	else {
+		gamewin.setBuffer(gamewinBuffer);
+	}
+
+
+	if (!gameloseBuffer.loadFromFile("H:\\guc\\Semester 6&7 Courses\\Final Project\\CarVsGang_TEAM\\Sounds\\boom.wav")) {
+		printf("cant load file");
+	}
+	else {
+		gamelose.setBuffer(gameloseBuffer);
+	}
+
+
+	
+	
+
+
+
+
+
+
+
+
+
+
+
+
+
 	glutInit(&argc, argv);
 	glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
 	glutInitWindowSize(WIDTH, HEIGHT);
@@ -2483,3 +2545,6 @@ void main(int argc, char** argv)
 	glutWarpPointer(1919 / 2, 1079 / 2);
 	glutMainLoop();
 }
+
+
+
