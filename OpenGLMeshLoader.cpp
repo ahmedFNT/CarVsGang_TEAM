@@ -359,8 +359,41 @@ public:
 
 
 
-	void update() {
+	////////////////////////////////////////////////////////////
+	struct BigBush {
+		GLdouble x, z, radius;
+	};
 
+	BigBush bigBushes[2] = {
+		{ -2, -1.2, 3 },
+		{ -9, -12.3, 3 }
+	};
+
+	bool isCollidingWithBigBushes() {
+		for (auto& bush : bigBushes) {
+			GLdouble distance = sqrt(pow(x - bush.x, 2) + pow(z - bush.z, 2));
+			if (distance < bush.radius) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void handleBigBushCollision() {
+		speed = 0;
+		GLdouble adjustment = 0.1;
+		x -= adjustment * cos(DEG2RAD(-r));
+		z -= adjustment * sin(DEG2RAD(-r));
+	}
+	/////////////////////////////////////////////////////////////////////
+
+
+
+
+
+
+
+	void update() {
 		GLdouble dir = isInWall();
 
 		if (isCollidingWithHouse() && level == 2) {
@@ -369,6 +402,9 @@ public:
 		else if (isCollidingWithTrees() && level == 2) {
 			handleTreeCollision();
 		}
+		else if (isCollidingWithBigBushes() && level == 2) {
+			handleBigBushCollision();
+		}
 		else if (dir != 0) {
 			handleCollision(dir);
 		}
@@ -376,7 +412,7 @@ public:
 			GLdouble newX = x + speed * cos(DEG2RAD(-r));
 			GLdouble newZ = z + speed * sin(DEG2RAD(-r));
 
-			// Check if the new position is valid (within the level boundaries)
+			// Check if the new position is valid (within level boundaries)
 			if (newX >= -80 && newX <= 80 && newZ >= -80 && newZ <= 80) {
 				x = newX;
 				z = newZ;
@@ -388,6 +424,7 @@ public:
 
 		updateCamera();
 	}
+
 	void updateHeadlights() {
 		// Calculate headlight positions
 		float offsetForward = 1.5f;
@@ -707,6 +744,7 @@ std::chrono::steady_clock::time_point speedBoostStartTime;
 
 
 
+
 class targett {
 public:
 	Vector pos;
@@ -820,7 +858,7 @@ void LoadAssets()
 
 	model_tree1.Load("Models/tree/hemlock.3ds");
 	model_bush.Load("Models/bush/Bush2.3ds");
-	model_Bigbush.Load("Models/bush/Bush 2 N131014.3DS");
+	model_Bigbush.Load("Models/bush/bush.3DS");
 	model_CJ.Load("Models/tree/cj.3ds");
 	car.Load("Models/car/car2.3ds");
 	// Loading texture files
@@ -1703,12 +1741,23 @@ void setUpSecondLevel() {
 	model_bush.Draw();
 	glPopMatrix();
 
+
 	//// Draw  Big Bush Model
 	glPushMatrix();
-	glTranslatef(0.05, 0.1, 0.05);
-	glScalef(0.5, 0.5, 0.5);
+	glTranslatef(-2, -3, -1.2);
+	glScalef(0.04, 0.1, 0.04);
 	model_Bigbush.Draw();
 	glPopMatrix();
+
+
+	//// Draw  Big Bush Model
+	glPushMatrix();
+	glTranslatef(-9, -3, -12.3);
+	glScalef(0.04, 0.1, 0.04);
+	model_Bigbush.Draw();
+	glPopMatrix();
+
+
 
 
 	//CJ man!!!
