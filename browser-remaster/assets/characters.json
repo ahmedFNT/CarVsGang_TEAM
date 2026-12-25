@@ -1,0 +1,1152 @@
+{
+ "clipsFrom": "anims",
+ "note": "All clips are in anims.glb and fit every character. clips.* values are for a scale-1 skeleton; characters.<name>.clips has per-character speeds (m/s) and seat hips. grip is in RightHand bone space.",
+ "bones": {
+  "head": "Head",
+  "handR": "RightHand",
+  "handL": "LeftHand",
+  "hips": "Hips",
+  "spine": "Spine2",
+  "armR": "RightArm",
+  "armL": "LeftArm"
+ },
+ "morphs": {
+  "mesh": "face",
+  "names": [
+   "blink",
+   "jawOpen",
+   "mouthO",
+   "smile",
+   "brow"
+  ]
+ },
+ "characters": {
+  "nader": {
+   "height": 1.79,
+   "scale": 0.9893,
+   "tris": 22862,
+   "bytes": 1033388,
+   "clips": {
+    "walk": {
+     "speed": 1.334
+    },
+    "run": {
+     "speed": 5.441
+    },
+    "sprint": {
+     "speed": 8.409
+    },
+    "scared": {
+     "speed": 5.441
+    },
+    "swim": {
+     "speed": 1.435
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.585,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.586,
+      -0.0
+     ]
+    }
+   }
+  },
+  "karim": {
+   "height": 1.86,
+   "scale": 1.0328,
+   "tris": 21849,
+   "bytes": 924240,
+   "clips": {
+    "walk": {
+     "speed": 1.392
+    },
+    "run": {
+     "speed": 5.681
+    },
+    "sprint": {
+     "speed": 8.779
+    },
+    "scared": {
+     "speed": 5.681
+    },
+    "swim": {
+     "speed": 1.498
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.61,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.611,
+      -0.0
+     ]
+    }
+   }
+  },
+  "idris": {
+   "height": 1.9,
+   "scale": 1.0521,
+   "tris": 23839,
+   "bytes": 1146592,
+   "clips": {
+    "walk": {
+     "speed": 1.418
+    },
+    "run": {
+     "speed": 5.787
+    },
+    "scared": {
+     "speed": 5.787
+    },
+    "swim": {
+     "speed": 1.526
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.622,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.623,
+      -0.0
+     ]
+    },
+    "sprint": {
+     "speed": 8.943
+    }
+   }
+  },
+  "zaki": {
+   "height": 1.64,
+   "scale": 0.9079,
+   "tris": 24566,
+   "bytes": 1205648,
+   "clips": {
+    "walk": {
+     "speed": 1.224
+    },
+    "run": {
+     "speed": 4.993
+    },
+    "scared": {
+     "speed": 4.993
+    },
+    "swim": {
+     "speed": 1.316
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.537,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.537,
+      -0.0
+     ]
+    },
+    "sprint": {
+     "speed": 7.717
+    }
+   }
+  },
+  "boss": {
+   "height": 1.79,
+   "scale": 0.9971,
+   "tris": 23928,
+   "bytes": 894928,
+   "clips": {
+    "walk": {
+     "speed": 1.344
+    },
+    "run": {
+     "speed": 5.484
+    },
+    "scared": {
+     "speed": 5.484
+    },
+    "swim": {
+     "speed": 1.446
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.589,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.59,
+      -0.0
+     ]
+    },
+    "sprint": {
+     "speed": 8.475
+    }
+   }
+  },
+  "gang_a": {
+   "height": 1.79,
+   "scale": 0.9787,
+   "tris": 21024,
+   "bytes": 1032156,
+   "clips": {
+    "walk": {
+     "speed": 1.319
+    },
+    "run": {
+     "speed": 5.383
+    },
+    "scared": {
+     "speed": 5.383
+    },
+    "swim": {
+     "speed": 1.419
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.578,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.579,
+      -0.0
+     ]
+    },
+    "sprint": {
+     "speed": 8.319
+    }
+   }
+  },
+  "gang_b": {
+   "height": 1.76,
+   "scale": 0.973,
+   "tris": 22362,
+   "bytes": 796044,
+   "clips": {
+    "walk": {
+     "speed": 1.312
+    },
+    "run": {
+     "speed": 5.351
+    },
+    "scared": {
+     "speed": 5.351
+    },
+    "swim": {
+     "speed": 1.411
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.575,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.576,
+      -0.0
+     ]
+    },
+    "sprint": {
+     "speed": 8.271
+    }
+   }
+  },
+  "civ_a": {
+   "job": "kandura",
+   "height": 1.8,
+   "scale": 1.0267,
+   "tris": 6776,
+   "bytes": 332140,
+   "clips": {
+    "walk": {
+     "speed": 1.384
+    },
+    "run": {
+     "speed": 5.647
+    },
+    "sprint": {
+     "speed": 8.727
+    },
+    "scared": {
+     "speed": 5.647
+    },
+    "swim": {
+     "speed": 1.489
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.607,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.608,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_b": {
+   "job": "kandura",
+   "height": 1.76,
+   "scale": 1.0035,
+   "tris": 6722,
+   "bytes": 317296,
+   "clips": {
+    "walk": {
+     "speed": 1.353
+    },
+    "run": {
+     "speed": 5.519
+    },
+    "sprint": {
+     "speed": 8.529
+    },
+    "scared": {
+     "speed": 5.519
+    },
+    "swim": {
+     "speed": 1.455
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.593,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.594,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_c": {
+   "job": "kandura",
+   "height": 1.73,
+   "scale": 0.9506,
+   "tris": 7289,
+   "bytes": 454140,
+   "clips": {
+    "walk": {
+     "speed": 1.281
+    },
+    "run": {
+     "speed": 5.228
+    },
+    "sprint": {
+     "speed": 8.08
+    },
+    "scared": {
+     "speed": 5.228
+    },
+    "swim": {
+     "speed": 1.378
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.562,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.563,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_d": {
+   "job": "business",
+   "height": 1.82,
+   "scale": 1.0106,
+   "tris": 7208,
+   "bytes": 311036,
+   "clips": {
+    "walk": {
+     "speed": 1.362
+    },
+    "run": {
+     "speed": 5.558
+    },
+    "sprint": {
+     "speed": 8.59
+    },
+    "scared": {
+     "speed": 5.558
+    },
+    "swim": {
+     "speed": 1.465
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.597,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.598,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_e": {
+   "job": "doorman",
+   "height": 1.84,
+   "scale": 1.002,
+   "tris": 7539,
+   "bytes": 310880,
+   "clips": {
+    "walk": {
+     "speed": 1.351
+    },
+    "run": {
+     "speed": 5.511
+    },
+    "sprint": {
+     "speed": 8.517
+    },
+    "scared": {
+     "speed": 5.511
+    },
+    "swim": {
+     "speed": 1.453
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.592,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.593,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_f": {
+   "job": "chef",
+   "height": 1.75,
+   "scale": 0.9692,
+   "tris": 7602,
+   "bytes": 349088,
+   "clips": {
+    "walk": {
+     "speed": 1.307
+    },
+    "run": {
+     "speed": 5.331
+    },
+    "sprint": {
+     "speed": 8.239
+    },
+    "scared": {
+     "speed": 5.331
+    },
+    "swim": {
+     "speed": 1.405
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.573,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.574,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_g": {
+   "job": "construction",
+   "height": 1.79,
+   "scale": 0.994,
+   "tris": 8518,
+   "bytes": 384652,
+   "clips": {
+    "walk": {
+     "speed": 1.34
+    },
+    "run": {
+     "speed": 5.467
+    },
+    "sprint": {
+     "speed": 8.449
+    },
+    "scared": {
+     "speed": 5.467
+    },
+    "swim": {
+     "speed": 1.441
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.587,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.588,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_h": {
+   "job": "mechanic",
+   "height": 1.78,
+   "scale": 0.9864,
+   "tris": 9162,
+   "bytes": 405400,
+   "clips": {
+    "walk": {
+     "speed": 1.33
+    },
+    "run": {
+     "speed": 5.425
+    },
+    "sprint": {
+     "speed": 8.385
+    },
+    "scared": {
+     "speed": 5.425
+    },
+    "swim": {
+     "speed": 1.43
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.583,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.584,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_i": {
+   "job": "lifeguard",
+   "height": 1.85,
+   "scale": 1.0239,
+   "tris": 8868,
+   "bytes": 394864,
+   "clips": {
+    "walk": {
+     "speed": 1.38
+    },
+    "run": {
+     "speed": 5.631
+    },
+    "sprint": {
+     "speed": 8.703
+    },
+    "scared": {
+     "speed": 5.631
+    },
+    "swim": {
+     "speed": 1.485
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.605,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.606,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_j": {
+   "job": "fisherman",
+   "height": 1.74,
+   "scale": 0.9692,
+   "tris": 7928,
+   "bytes": 394344,
+   "clips": {
+    "walk": {
+     "speed": 1.307
+    },
+    "run": {
+     "speed": 5.331
+    },
+    "sprint": {
+     "speed": 8.238
+    },
+    "scared": {
+     "speed": 5.331
+    },
+    "swim": {
+     "speed": 1.405
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.573,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.574,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_k": {
+   "job": "jogger",
+   "height": 1.81,
+   "scale": 0.9911,
+   "tris": 9042,
+   "bytes": 501320,
+   "clips": {
+    "walk": {
+     "speed": 1.336
+    },
+    "run": {
+     "speed": 5.451
+    },
+    "sprint": {
+     "speed": 8.424
+    },
+    "scared": {
+     "speed": 5.451
+    },
+    "swim": {
+     "speed": 1.437
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.586,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.587,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_l": {
+   "job": "tourist",
+   "height": 1.77,
+   "scale": 0.9824,
+   "tris": 7848,
+   "bytes": 401456,
+   "clips": {
+    "walk": {
+     "speed": 1.324
+    },
+    "run": {
+     "speed": 5.403
+    },
+    "sprint": {
+     "speed": 8.35
+    },
+    "scared": {
+     "speed": 5.403
+    },
+    "swim": {
+     "speed": 1.424
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.581,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.582,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_m": {
+   "job": "barista",
+   "height": 1.78,
+   "scale": 0.977,
+   "tris": 8621,
+   "bytes": 626664,
+   "clips": {
+    "walk": {
+     "speed": 1.317
+    },
+    "run": {
+     "speed": 5.374
+    },
+    "sprint": {
+     "speed": 8.305
+    },
+    "scared": {
+     "speed": 5.374
+    },
+    "swim": {
+     "speed": 1.417
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.577,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.578,
+      -0.0
+     ]
+    }
+   }
+  },
+  "civ_n": {
+   "job": "elderly",
+   "height": 1.68,
+   "scale": 0.9359,
+   "tris": 8210,
+   "bytes": 364124,
+   "clips": {
+    "walk": {
+     "speed": 1.262
+    },
+    "run": {
+     "speed": 5.148
+    },
+    "sprint": {
+     "speed": 7.956
+    },
+    "scared": {
+     "speed": 5.148
+    },
+    "swim": {
+     "speed": 1.357
+    },
+    "drive": {
+     "speed": 0.0,
+     "hips": [
+      0.0,
+      0.553,
+      -0.0
+     ]
+    },
+    "sit": {
+     "speed": 0.0,
+     "hips": [
+      -0.0,
+      0.554,
+      -0.0
+     ]
+    }
+   }
+  }
+ },
+ "clips": {
+  "idle": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 2.733
+  },
+  "walk": {
+   "speed": 1.348,
+   "loop": true,
+   "duration": 1.067
+  },
+  "run": {
+   "speed": 5.5,
+   "loop": true,
+   "duration": 0.64
+  },
+  "talk": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 6.333
+  },
+  "drive": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 3.0,
+   "hips": [
+    0.0,
+    0.591,
+    -0.0
+   ]
+  },
+  "hit": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.967
+  },
+  "cheer": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 2.333
+  },
+  "sprint": {
+   "speed": 8.5,
+   "loop": true,
+   "duration": 0.46
+  },
+  "punch": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.45,
+   "impact": 0.15
+  },
+  "punch2": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.5,
+   "impact": 0.2
+  },
+  "punch3": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.7,
+   "impact": 0.3
+  },
+  "kick": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.7,
+   "impact": 0.32
+  },
+  "react": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.4
+  },
+  "jump": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.45,
+   "launch": 0.3
+  },
+  "fall": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 0.8
+  },
+  "land": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.35
+  },
+  "aim_pistol": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 2.4
+  },
+  "aim_rifle": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 2.4
+  },
+  "fire_pistol": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.2
+  },
+  "fire_rifle": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.2
+  },
+  "reload": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 1.4
+  },
+  "reload_pistol": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 1.4
+  },
+  "tread": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 1.8,
+   "waterline": 0
+  },
+  "carjack": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 0.9,
+   "impact": 0.36
+  },
+  "sweep": {
+   "speed": 0,
+   "loop": true,
+   "duration": 1.7,
+   "prop": {
+    "name": "broom",
+    "bone": "RightHand",
+    "pos": [
+     0.0871,
+     0.0331,
+     0.0021
+    ],
+    "rot": [
+     0.62973,
+     0.32162,
+     0.32162,
+     0.62973
+    ],
+    "shape": "shaft along +Y through the origin: 0.13 above the hand, 1.27 down to the brush"
+   }
+  },
+  "fish": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 5.0,
+   "prop": {
+    "name": "rod",
+    "bone": "RightHand",
+    "pos": [
+     0.0894,
+     0.0244,
+     0.0016
+    ],
+    "rot": [
+     0.67935,
+     0.19618,
+     0.19618,
+     0.67935
+    ],
+    "shape": "rod along +Y through the origin: butt 0.25 behind the hand, tip about 2.1 ahead, reel 0.10 ahead on the underside"
+   }
+  },
+  "work": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 3.2,
+   "height": 0.92
+  },
+  "guard": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 1.2
+  },
+  "swim": {
+   "speed": 1.45,
+   "loop": true,
+   "duration": 1.6
+  },
+  "getin": {
+   "speed": 0.0,
+   "loop": false,
+   "duration": 1.0,
+   "startOffset": [
+    0.75,
+    0.0,
+    0.0
+   ],
+   "endYaw": 1.571,
+   "endHips": [
+    0.0,
+    0.591,
+    0.75
+   ],
+   "doorPull": [
+    0.2,
+    0.36
+   ],
+   "note": "start: 0.75 m outside the seat, facing the car. End: drive pose, turned +90 deg, hips 0.75 m ahead of the root."
+  },
+  "scared": {
+   "speed": 5.5,
+   "loop": true,
+   "duration": 0.64
+  },
+  "wave": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 2.833,
+   "note": "starts and ends in the idle pose"
+  },
+  "phone": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 7.6
+  },
+  "sit": {
+   "speed": 0.0,
+   "loop": true,
+   "duration": 4.0,
+   "hips": [
+    -0.0,
+    0.592,
+    -0.0
+   ]
+  }
+ },
+ "anims": {
+  "file": "anims.glb",
+  "bytes": 969256
+ },
+ "grip": {
+  "pos": [
+   0.0841,
+   0.0409,
+   0.0074
+  ],
+  "rot": [
+   0.47551,
+   0.36943,
+   0.562,
+   0.56706
+  ]
+ },
+ "grips": {
+  "aim_pistol": {
+   "pos": [
+    0.0814,
+    0.0219,
+    0.0132
+   ],
+   "rot": [
+    0.47551,
+    0.36943,
+    0.562,
+    0.56706
+   ],
+   "leftWrist": [
+    0.06,
+    -0.051,
+    -0.072
+   ]
+  },
+  "aim_rifle": {
+   "pos": [
+    0.0841,
+    0.0409,
+    0.0074
+   ],
+   "rot": [
+    0.47551,
+    0.36943,
+    0.562,
+    0.56706
+   ],
+   "leftWrist": [
+    0.058,
+    -0.057,
+    0.235
+   ]
+  }
+ }
+}

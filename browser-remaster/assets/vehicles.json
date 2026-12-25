@@ -1,0 +1,778 @@
+{
+ "classic": {
+  "length": 4.32,
+  "width": 1.747,
+  "widthWithMirrors": 1.973,
+  "height": 1.276,
+  "wheelbase": 2.48,
+  "axles": {
+   "front": 1.26,
+   "rear": -1.22
+  },
+  "track": 1.45,
+  "wheelRadius": 0.325,
+  "seat": [
+   0.33,
+   0.4,
+   -0.18
+  ],
+  "passengerSeat": [
+   -0.33,
+   0.4,
+   -0.18
+  ],
+  "headlights": [
+   [
+    0.565,
+    0.612,
+    2.013
+   ],
+   [
+    -0.565,
+    0.612,
+    2.013
+   ]
+  ],
+  "taillights": [
+   [
+    0.485,
+    0.642,
+    -2.103
+   ],
+   [
+    -0.485,
+    0.642,
+    -2.103
+   ]
+  ],
+  "tris": 19930,
+  "bytes": 1013408,
+  "steeringWheel": {
+   "pos": [
+    0.33,
+    0.845,
+    0.23
+   ],
+   "radius": 0.192
+  },
+  "cockpit": [
+   0.33,
+   1.115,
+   -0.1
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.815,
+     0.56,
+     0.65
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     0.916,
+     1.02
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.35,
+     2.023
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.435,
+     -2.045
+    ]
+   }
+  }
+ },
+ "offroad": {
+  "length": 4.6,
+  "width": 1.836,
+  "widthWithMirrors": 2.247,
+  "height": 2.198,
+  "wheelbase": 2.7,
+  "axles": {
+   "front": 1.36,
+   "rear": -1.34
+  },
+  "track": 1.6,
+  "wheelRadius": 0.405,
+  "seat": [
+   0.4,
+   0.8,
+   -0.16
+  ],
+  "passengerSeat": [
+   -0.4,
+   0.8,
+   -0.16
+  ],
+  "headlights": [
+   [
+    0.31,
+    2.04,
+    0.55
+   ],
+   [
+    -0.31,
+    2.04,
+    0.55
+   ]
+  ],
+  "taillights": [
+   [
+    0.775,
+    0.797,
+    -2.253
+   ],
+   [
+    -0.775,
+    0.797,
+    -2.253
+   ]
+  ],
+  "tris": 22831,
+  "bytes": 1193076,
+  "steeringWheel": {
+   "pos": [
+    0.4,
+    1.09,
+    0.36
+   ],
+   "radius": 0.19
+  },
+  "cockpit": [
+   0.4,
+   1.575,
+   0.02
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.88,
+     0.8,
+     0.8
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     1.178,
+     1.05
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.771,
+     2.145
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.6,
+     -2.174
+    ]
+   }
+  }
+ },
+ "pickup": {
+  "length": 5.582,
+  "width": 1.947,
+  "widthWithMirrors": 2.407,
+  "height": 1.965,
+  "wheelbase": 3.34,
+  "axles": {
+   "front": 1.74,
+   "rear": -1.6
+  },
+  "track": 1.64,
+  "wheelRadius": 0.395,
+  "seat": [
+   0.42,
+   0.77,
+   0.1
+  ],
+  "passengerSeat": [
+   -0.42,
+   0.77,
+   0.1
+  ],
+  "headlights": [
+   [
+    0.7,
+    0.881,
+    2.62
+   ],
+   [
+    -0.7,
+    0.881,
+    2.62
+   ]
+  ],
+  "taillights": [
+   [
+    0.879,
+    0.855,
+    -2.553
+   ],
+   [
+    -0.879,
+    0.855,
+    -2.553
+   ]
+  ],
+  "tris": 20835,
+  "bytes": 1087588,
+  "steeringWheel": {
+   "pos": [
+    0.42,
+    1.08,
+    0.63
+   ],
+   "radius": 0.19
+  },
+  "cockpit": [
+   0.42,
+   1.525,
+   0.26
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.926,
+     0.74,
+     1.02
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     1.192,
+     1.36
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.541,
+     2.716
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.545,
+     -2.683
+    ]
+   }
+  }
+ },
+ "player_car": {
+  "length": 4.901,
+  "width": 2.005,
+  "widthWithMirrors": 2.257,
+  "height": 1.322,
+  "wheelbase": 2.9,
+  "axles": {
+   "front": 1.5,
+   "rear": -1.4
+  },
+  "track": 1.63,
+  "wheelRadius": 0.358,
+  "seat": [
+   0.37,
+   0.37,
+   -0.16
+  ],
+  "passengerSeat": [
+   -0.37,
+   0.37,
+   -0.16
+  ],
+  "headlights": [
+   [
+    0.668,
+    0.652,
+    2.374
+   ],
+   [
+    -0.668,
+    0.652,
+    2.374
+   ]
+  ],
+  "taillights": [
+   [
+    0.552,
+    0.849,
+    -2.419
+   ],
+   [
+    -0.552,
+    0.849,
+    -2.419
+   ]
+  ],
+  "tris": 33736,
+  "bytes": 1543468,
+  "steeringWheel": {
+   "pos": [
+    0.37,
+    0.87,
+    0.33
+   ],
+   "radius": 0.176
+  },
+  "cockpit": [
+   0.37,
+   1.13,
+   -0.06
+  ],
+  "paintable": false,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.921,
+     0.6,
+     0.73
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     0.982,
+     1.16
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.346,
+     2.22
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.436,
+     -2.178
+    ]
+   }
+  }
+ },
+ "sedan": {
+  "length": 4.675,
+  "width": 1.869,
+  "widthWithMirrors": 2.197,
+  "height": 1.47,
+  "wheelbase": 2.74,
+  "axles": {
+   "front": 1.38,
+   "rear": -1.36
+  },
+  "track": 1.57,
+  "wheelRadius": 0.338,
+  "seat": [
+   0.37,
+   0.44,
+   -0.12
+  ],
+  "passengerSeat": [
+   -0.37,
+   0.44,
+   -0.12
+  ],
+  "headlights": [
+   [
+    0.635,
+    0.632,
+    2.225
+   ],
+   [
+    -0.635,
+    0.632,
+    2.225
+   ]
+  ],
+  "taillights": [
+   [
+    0.635,
+    0.831,
+    -2.292
+   ],
+   [
+    -0.635,
+    0.831,
+    -2.292
+   ]
+  ],
+  "tris": 24396,
+  "bytes": 1257808,
+  "steeringWheel": {
+   "pos": [
+    0.37,
+    0.91,
+    0.43
+   ],
+   "radius": 0.18
+  },
+  "cockpit": [
+   0.37,
+   1.205,
+   -0.06
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.892,
+     0.62,
+     0.78
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     0.947,
+     1.16
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.432,
+     2.128
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.406,
+     -2.147
+    ]
+   }
+  }
+ },
+ "super": {
+  "length": 4.638,
+  "width": 2.05,
+  "widthWithMirrors": 2.277,
+  "height": 1.21,
+  "wheelbase": 2.68,
+  "axles": {
+   "front": 1.34,
+   "rear": -1.34
+  },
+  "track": 1.67,
+  "wheelRadius": 0.352,
+  "seat": [
+   0.37,
+   0.235,
+   -0.16
+  ],
+  "passengerSeat": [
+   -0.37,
+   0.235,
+   -0.16
+  ],
+  "headlights": [
+   [
+    0.699,
+    0.573,
+    2.025
+   ],
+   [
+    -0.699,
+    0.573,
+    2.025
+   ]
+  ],
+  "taillights": [
+   [
+    0.525,
+    0.805,
+    -2.248
+   ],
+   [
+    -0.525,
+    0.805,
+    -2.248
+   ]
+  ],
+  "tris": 24364,
+  "bytes": 1292500,
+  "steeringWheel": {
+   "pos": [
+    0.37,
+    0.725,
+    0.29
+   ],
+   "radius": 0.17
+  },
+  "cockpit": [
+   0.37,
+   0.985,
+   -0.1
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.941,
+     0.48,
+     0.82
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     0.763,
+     1.2
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.279,
+     2.096
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.328,
+     -2.0
+    ]
+   }
+  }
+ },
+ "taxi": {
+  "length": 4.669,
+  "width": 1.866,
+  "widthWithMirrors": 2.197,
+  "height": 1.639,
+  "wheelbase": 2.74,
+  "axles": {
+   "front": 1.38,
+   "rear": -1.36
+  },
+  "track": 1.57,
+  "wheelRadius": 0.338,
+  "seat": [
+   0.37,
+   0.44,
+   -0.12
+  ],
+  "passengerSeat": [
+   -0.37,
+   0.44,
+   -0.12
+  ],
+  "headlights": [
+   [
+    0.625,
+    0.622,
+    2.239
+   ],
+   [
+    -0.625,
+    0.622,
+    2.239
+   ]
+  ],
+  "taillights": [
+   [
+    0.727,
+    0.83,
+    -2.256
+   ],
+   [
+    -0.727,
+    0.83,
+    -2.256
+   ]
+  ],
+  "tris": 26036,
+  "bytes": 1317792,
+  "steeringWheel": {
+   "pos": [
+    0.37,
+    0.91,
+    0.43
+   ],
+   "radius": 0.18
+  },
+  "cockpit": [
+   0.37,
+   1.205,
+   -0.06
+  ],
+  "paintable": false,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.892,
+     0.62,
+     0.78
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     0.947,
+     1.16
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.432,
+     2.123
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.407,
+     -2.146
+    ]
+   }
+  }
+ },
+ "van": {
+  "length": 5.313,
+  "width": 2.032,
+  "widthWithMirrors": 2.337,
+  "height": 2.195,
+  "wheelbase": 3.3,
+  "axles": {
+   "front": 1.72,
+   "rear": -1.58
+  },
+  "track": 1.72,
+  "wheelRadius": 0.36,
+  "seat": [
+   0.46,
+   0.8,
+   0.52
+  ],
+  "passengerSeat": [
+   -0.46,
+   0.8,
+   0.52
+  ],
+  "headlights": [
+   [
+    0.749,
+    0.848,
+    2.508
+   ],
+   [
+    -0.749,
+    0.848,
+    2.508
+   ]
+  ],
+  "taillights": [
+   [
+    0.909,
+    1.07,
+    -2.585
+   ],
+   [
+    -0.909,
+    1.07,
+    -2.585
+   ]
+  ],
+  "tris": 21727,
+  "bytes": 1076528,
+  "steeringWheel": {
+   "pos": [
+    0.46,
+    1.15,
+    0.98
+   ],
+   "radius": 0.18
+  },
+  "cockpit": [
+   0.46,
+   1.64,
+   0.52
+  ],
+  "paintable": true,
+  "parts": {
+   "door_FL": {
+    "pivot": [
+     0.97,
+     0.85,
+     1.3
+    ],
+    "axis": "y",
+    "open": -1.1
+   },
+   "bonnet": {
+    "pivot": [
+     0.0,
+     1.203,
+     1.87
+    ],
+    "axis": "x",
+    "open": -0.85
+   },
+   "bumper_F": {
+    "pivot": [
+     0.0,
+     0.42,
+     2.403
+    ]
+   },
+   "bumper_R": {
+    "pivot": [
+     0.0,
+     0.396,
+     -2.51
+    ]
+   }
+  }
+ }
+}

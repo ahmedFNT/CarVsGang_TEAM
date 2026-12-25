@@ -1,0 +1,10 @@
+// node shoot.cjs out.png tint|- car:view[,view..] ... ; builds one contact sheet. Needs puppeteer-core in NODE_PATH and a server on :8237 at remaster/
+const p=require('puppeteer-core'),fs=require('fs');
+const V={f34:[[3.6,1.45,5.2],[0,.62,0]],r34:[[-3.6,1.6,-5.2],[0,.65,0]],side:[[8.6,1.0,0],[0,.68,0],34],top:[[2.5,6.5,2.5],[0,.4,0],40],nose:[[1.7,1.05,4.0],[.3,.6,2],34],tailc:[[-1.6,1.15,-4.0],[-.3,.68,-2],34],
+ open:[[4.2,1.9,4.6],[.2,.6,.4],36,.61,1,.7],wheel:[[2.7,.6,2.7],[.8,.36,1.4],30,.61,0,.5],door:[[3.0,1.35,-.9],[.4,.7,.1],42,-.61,1],inn:[[1.6,1.9,1.3],[.1,.8,-.3],40],a:[[.5,.35,.6],[0,0,.1],36],b:[[1.0,.12,.15],[0,0,.15],36]};
+const [,,out,tint,...jobs]=process.argv, J=JSON.parse(fs.readFileSync(__dirname+'/'+(process.env.D||'../../assets')+'/vehicles.json'));
+(async()=>{const b=await p.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],protocolTimeout:300000});
+const g=await b.newPage(); g.on('pageerror',e=>console.log('ERR',e.message)); await g.setViewport({width:800,height:470}); await g.goto('http://localhost:8237/tools/vehicles/preview.html'); await g.waitForFunction('window.ready',{timeout:40000}); const im=[];
+for(const j of jobs){ const [car,vs]=j.split(':'); const r=await g.evaluate((u,o)=>load(u,o),`${process.env.D||'../../assets'}/${car}.glb?${Date.now()}`,tint!='-'?{tint}:{}); console.log(car,r.tris,'draws',r.draws,r.min.map(x=>+x.toFixed(3)),r.max.map(x=>+x.toFixed(3)));
+ for(const v of vs.split(',')){ const c=J[car]&&J[car].cockpit; const a=v=='cockpit'?[c,[c[0]*.55,c[1]-.17,c[2]+1.5],72]:v=='look'?[c,[c[0]+1.2,c[1]-.28,c[2]+.9],72]:V[v]; await g.evaluate(a=>shot(...a),a); im.push(await g.screenshot({encoding:'base64'})); } }
+const n=im.length,c=n<3?n:n<10?2:3; await g.setViewport({width:800*c,height:470*Math.ceil(n/c)}); await g.setContent('<style>body{margin:0;display:grid;grid-template-columns:repeat('+c+',800px)}img{display:block}</style>'+im.map(i=>`<img src="data:image/png;base64,${i}">`).join('')); await g.screenshot({path:out,type:'jpeg',quality:82}); await b.close();})();
