@@ -10,7 +10,7 @@ Options: `?q=low|high|ultra`, `?scale=0.75`, `?fps`.
 "Play with a friend" uses the live room of the published Claude page, so it does not work from a local copy.
 
 ## Code
-`index.html` page and menus. `src/main.js` start-up, `src/game.js` missions, AI and cutscenes, `src/physics.js` cars, `src/people.js` characters, `src/net.js` multiplayer, `src/lines.js` dialogue, `src/render.js` graphics, `src/world.js` and `src/world/` the city, `src/audio.js` and `src/voice.js` sound.
+`index.html` page and menus. `src/main.js` start-up, `src/game.js` missions, AI and cutscenes, `src/physics.js` cars, `src/people.js` characters, `src/net.js` multiplayer, `src/lines.js` dialogue, `src/loadscreen.js` loading screens, `src/render.js` graphics, `src/world.js` and `src/world/` the city, `src/audio.js` and `src/voice.js` sound.
 `assets/*.json` hold the 3D models (GLB files in base64) and `assets/voice.json` holds the recorded lines (MP3 in base64).
 
 ## Older tools

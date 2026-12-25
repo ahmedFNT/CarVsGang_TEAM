@@ -35,7 +35,7 @@ health(v) { $('hp').hidden = false; $('hpbar').style.transform = `scaleX(${Math.
     cine(on) { document.body.classList.toggle('cine', on); },
     play(on) { document.body.classList.toggle('playing', on); },
     banner(t, s) { $('banner').hidden = !t; $('bt').textContent = t || ''; $('bs').textContent = s || ''; },
-    screen(n) { for (const e of document.querySelectorAll('.screen')) e.hidden = e.id !== n; },
+    screen(n) { for (const e of document.querySelectorAll('.screen:not(#load)')) e.hidden = e.id !== n; },
     tick(dt) { if (rT > 0) rT -= dt; if (hitT > 0) { hitT -= dt; if (hitT <= 0) $('hitm').hidden = true; } if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('on'); } },
   }; return api;
 }
