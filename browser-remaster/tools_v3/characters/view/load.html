@@ -1,0 +1,11 @@
+<!DOCTYPE html><body style="margin:0"><script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});document.body.append(R.domElement);R.toneMapping=THREE.NoToneMapping;
+const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xfff0dd,0x403830,1.25));const d=new THREE.DirectionalLight(0xffe2bd,3.1);d.position.set(2.6,2.2,2.6);S.add(d);const d2=new THREE.DirectionalLight(0x12c8b4,5);d2.position.set(-3,1.2,-.6);S.add(d2);
+const L=new GLTFLoader();const get=async(u)=>{const r=await fetch(u);const b=u.endsWith('.json')?Uint8Array.from(atob((await r.json()).glb),c=>c.charCodeAt(0)).buffer:await r.arrayBuffer();return L.parseAsync(b,'')};
+let anims,cur;window.show=async(u,clip='idle',t=0.5,ex={})=>{anims||=await get('/assets/anims.json');if(cur)S.remove(cur);const g=await get(u);cur=g.scene;S.add(cur);cur.traverse(o=>{o.frustumCulled=false});
+ if(clip){const m=new THREE.AnimationMixer(cur);const c=anims.animations.find(a=>a.name===clip);m.clipAction(c).play();m.setTime(t)}
+ cur.traverse(o=>{if(o.morphTargetInfluences)for(const k in ex)if(k in o.morphTargetDictionary)o.morphTargetInfluences[o.morphTargetDictionary[k]]=ex[k]});return anims.animations.map(a=>a.name)};
+window.shot=(w,h,yaw,cy,hh,cx=0)=>{R.setSize(w,h);const a=w/h,c=new THREE.OrthographicCamera(-hh*a,hh*a,hh,-hh,.1,20);const y=yaw*Math.PI/180;c.position.set(Math.sin(y)*5,cy,Math.cos(y)*5);c.lookAt(0,cy,0);R.render(S,c);return R.domElement.toDataURL('image/png')};window.OK=1;
+</script>

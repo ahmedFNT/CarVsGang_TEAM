@@ -3,6 +3,7 @@
 | Used for | Source | Licence |
 |---|---|---|
 | Meshes, textures, face shapes: nader (Business_Male_01 + Business_Male_06 head), karim (Male_Adult_09 + Police_Male_07), idris (Male_Adult_09 + Male_Adult_07 jacket + Male_Adult_12), zaki (Business_Male_04 + Male_Adult_03), boss (Business_Male_02 + Male_Adult_14), gang_a (Male_Adult_10), gang_b (Male_Adult_20 + Male_Adult_16), civ_a..h (Male_Adult_01, 02, 05, 08, 11, 13, 15, 18). All modified: recombined, reshaped, repainted. | Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox | MIT |
+| nader, karim, boss since version 3: face, hair, skin and clothing textures and body proportions, and the figures on loading screens 1, 2 and 4 | Reference images supplied by the project owner, fitted onto the Rocketbox-based models above. boss now uses the same base as karim | **Not stated**: confirm the rights to the images, including the tee artwork on karim, before any public or commercial release |
 | anims.glb: idle, walk, run, talk, cheer, sit, and the bases of drive, phone, scared | Microsoft Rocketbox animations, same repository | MIT |
 | anims.glb: hit (90_18) | CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, BVH conversion by B. Hahne. The project was created with funding from NSF EIA-0196217. | Free for any use, including commercial |
 | anims.glb: all other clips; glasses, moustache, watch, beards, tee artwork, face animation | Original work for this project (tee lettering rendered with Noto Sans CJK Black, SIL OFL 1.1) | Project |

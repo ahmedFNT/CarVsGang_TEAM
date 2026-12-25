@@ -24,8 +24,8 @@
   "nader": {
    "height": 1.79,
    "scale": 0.9893,
-   "tris": 22862,
-   "bytes": 1033388,
+   "tris": 24503,
+   "bytes": 1068128,
    "clips": {
     "walk": {
      "speed": 1.334
@@ -63,8 +63,8 @@
   "karim": {
    "height": 1.86,
    "scale": 1.0328,
-   "tris": 21849,
-   "bytes": 924240,
+   "tris": 21850,
+   "bytes": 987016,
    "clips": {
     "walk": {
      "speed": 1.392
@@ -178,28 +178,31 @@
    }
   },
   "boss": {
-   "height": 1.79,
-   "scale": 0.9971,
-   "tris": 23928,
-   "bytes": 894928,
+   "height": 1.86,
+   "scale": 1.0328,
+   "tris": 21566,
+   "bytes": 1132212,
    "clips": {
     "walk": {
-     "speed": 1.344
+     "speed": 1.392
     },
     "run": {
-     "speed": 5.484
+     "speed": 5.681
+    },
+    "sprint": {
+     "speed": 8.779
     },
     "scared": {
-     "speed": 5.484
+     "speed": 5.681
     },
     "swim": {
-     "speed": 1.446
+     "speed": 1.498
     },
     "drive": {
      "speed": 0.0,
      "hips": [
       0.0,
-      0.589,
+      0.61,
       -0.0
      ]
     },
@@ -207,12 +210,9 @@
      "speed": 0.0,
      "hips": [
       -0.0,
-      0.59,
+      0.611,
       -0.0
      ]
-    },
-    "sprint": {
-     "speed": 8.475
     }
    }
   },

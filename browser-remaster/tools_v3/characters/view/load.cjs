@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const G='/home/user/game/browser-remaster';const s=http.createServer((q,r)=>{let u=q.url.split('?')[0];let f=u.startsWith('/w/')?'/tmp/w/'+u.slice(3):G+u;if(!fs.existsSync(f)){r.writeHead(404);return r.end()}const e=path.extname(f);r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.json':'application/json'}[e]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();await p.goto(`http://localhost:${s.address().port}/w/view/load.html`);await p.waitForFunction('window.OK');
+for(const [k,y] of [['nader',8],['karim',-14]]){await p.evaluate(k=>show('/w/out/'+k+'.json','idle',.5,{smile:.25,brow:0}),k);const d=await p.evaluate(y=>shot(1400,1700,y,1.36,.62),y);fs.writeFileSync('/tmp/w/cut_'+k+'.png',Buffer.from(d.split(',')[1],'base64'))}
+await b.close();s.close()})();
